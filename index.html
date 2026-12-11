@@ -20,52 +20,42 @@
     --accent-line: rgba(168, 50, 107, .35);
     --accent-text: #A8326B;
     --on-accent: #ffffff;
+    --radius: 16px;
     --num: "Unbounded", "Onest", system-ui, sans-serif;
     --ui: "Onest", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  [hidden] { display: none !important; }
   html, body { margin: 0; background: var(--bg); color: var(--text); }
-  body {
-    font-family: var(--ui);
-    font-size: 16px;
-    line-height: 1.4;
-    padding: 20px 16px calc(96px + env(safe-area-inset-bottom));
-    max-width: 520px;
-    margin: 0 auto;
-  }
+  body { font-family: var(--ui); font-size: 16px; line-height: 1.4; min-height: 100vh; }
   button { font: inherit; color: inherit; }
   :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  .app {
+    position: relative; z-index: 1;
+    max-width: 520px; margin: 0 auto;
+    padding: 20px 16px calc(100px + env(safe-area-inset-bottom));
+  }
 
   /* ---------- Header ---------- */
   .top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 2px; }
   .biz { margin: 0; color: var(--hint); font-size: 15px; }
-  .rating {
-    display: none; align-items: baseline; gap: 6px; flex: none;
-    font-size: 13px; color: var(--hint);
-  }
+  .rating { display: none; align-items: baseline; gap: 6px; flex: none; font-size: 13px; color: var(--hint); }
   .rating b { font-family: var(--num); font-weight: 500; font-size: 14px; color: var(--text); }
   .rating b::before { content: "★ "; color: #f2b01e; }
-  h1 {
-    margin: 0 0 18px;
-    font-family: var(--num);
-    font-weight: 700;
-    font-size: 26px;
-    line-height: 1.15;
-    letter-spacing: -0.01em;
-  }
+  h1 { margin: 0 0 20px; font-family: var(--num); font-weight: 700; font-size: 26px; line-height: 1.15; letter-spacing: -0.01em; }
+
+  .banner { background: var(--section); border-radius: 14px; padding: 12px 14px; font-size: 14px; margin-bottom: 18px; }
 
   /* ---------- Ticket ---------- */
-  .ticket { position: relative; background: var(--accent-soft); border-radius: 20px; margin-bottom: 26px; overflow: hidden; }
+  .ticket { position: relative; background: var(--accent-soft); border-radius: 20px; margin-bottom: 28px; }
   .ticket-top { padding: 16px 18px 14px; }
-  .ticket-service { font-weight: 600; font-size: 17px; min-height: 24px; }
+  .ticket-service { font-weight: 600; font-size: 17px; min-height: 24px; padding-right: 64px; }
   .ticket-meta { color: var(--hint); font-size: 14px; margin-top: 2px; min-height: 20px; }
-  .ticket-meta s { opacity: .8; }
   .ticket-meta .final { color: var(--text); font-weight: 600; }
   .gift {
-    display: inline-block; margin-top: 8px;
-    padding: 3px 10px; border-radius: 999px;
-    background: var(--accent); color: var(--on-accent);
-    font-size: 13px; font-weight: 500;
+    display: inline-block; margin-top: 8px; padding: 3px 10px; border-radius: 999px;
+    background: var(--accent); color: var(--on-accent); font-size: 13px; font-weight: 500;
   }
   .ticket-cut { position: relative; height: 0; border-top: 2px dashed var(--accent-line); margin: 0 18px; }
   .ticket-cut::before, .ticket-cut::after {
@@ -76,29 +66,33 @@
   .ticket-bottom { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; padding: 14px 18px 16px; }
   .ticket-date { font-size: 15px; }
   .ticket-date small { display: block; color: var(--hint); font-size: 13px; }
-  .ticket-time {
-    font-family: var(--num); font-weight: 700; font-size: 34px; line-height: 1;
+  .ticket-time { text-align: right; }
+  .ticket-time b {
+    display: block; font-family: var(--num); font-weight: 700; font-size: 34px; line-height: 1;
     color: var(--accent-text); letter-spacing: -0.02em;
   }
+  .ticket-time small { display: block; color: var(--hint); font-size: 13px; margin-top: 4px; min-height: 18px; }
   .empty { color: var(--hint); font-weight: 400; }
-  .pop { animation: pop .28s ease-out; }
+  .pop { animation: pop .3s ease-out; }
   @keyframes pop { from { opacity: .2; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+  .mascot { display: none; }
 
   /* ---------- Steps ---------- */
-  .step { margin-bottom: 26px; transition: opacity .25s ease; }
+  .step { margin-bottom: 28px; transition: opacity .25s ease; }
   .step.locked { opacity: .35; pointer-events: none; }
   .step h2 { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; font-size: 18px; font-weight: 600; }
   .step-n {
-    flex: none; width: 26px; height: 26px; border-radius: 50%;
+    flex: none; width: 28px; height: 28px; border-radius: 50%;
     display: grid; place-items: center;
     font-family: var(--num); font-size: 12px; font-weight: 500;
     border: 1.5px solid var(--accent-line); color: var(--accent-text);
   }
+  .step-n svg { display: none; width: 16px; height: 16px; }
   .step.done .step-n { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
-  .note { color: var(--hint); font-size: 14px; margin: 8px 0 0; }
+  .note { color: var(--hint); font-size: 14px; margin: 10px 0 0; }
 
   /* Services */
-  .list { background: var(--section); border-radius: 16px; overflow: hidden; }
+  .list { background: var(--section); border-radius: var(--radius); overflow: hidden; }
   .svc {
     display: flex; align-items: center; gap: 12px; width: 100%;
     padding: 12px 14px; border: 0; background: transparent; text-align: left; cursor: pointer;
@@ -107,8 +101,7 @@
   .svc + .svc::before { content: ""; position: absolute; top: 0; left: 66px; right: 0; border-top: 1px solid var(--sep); }
   .svc-ico {
     flex: none; width: 40px; height: 40px; border-radius: 50%;
-    display: grid; place-items: center; font-size: 20px;
-    background: var(--accent-soft); transition: background .15s ease;
+    display: grid; place-items: center; font-size: 20px; background: var(--accent-soft); transition: background .15s ease;
   }
   .svc-body { flex: 1; min-width: 0; }
   .svc-name { font-weight: 500; display: block; }
@@ -119,32 +112,57 @@
   .svc[aria-pressed="true"] { background: var(--accent-soft); }
   .svc[aria-pressed="true"] .svc-ico { background: var(--accent); }
 
-  /* Days */
-  .days {
-    display: flex; gap: 8px; overflow-x: auto; scroll-snap-type: x proximity;
-    margin: 0 -16px; padding: 2px 16px 6px; scrollbar-width: none;
+  /* Nearest slot */
+  .nearest {
+    display: flex; align-items: center; gap: 10px; width: 100%;
+    margin-bottom: 12px; padding: 12px 14px; border-radius: 14px;
+    border: 1.5px solid var(--accent-line); background: transparent; color: var(--text);
+    text-align: left; cursor: pointer;
   }
-  .days::-webkit-scrollbar { display: none; }
-  .day {
-    flex: none; scroll-snap-align: start; width: 58px; padding: 9px 0 10px;
-    border-radius: 16px; border: 1.5px solid var(--sep); background: transparent;
-    display: flex; flex-direction: column; align-items: center; gap: 2px; cursor: pointer;
-    transition: background .15s ease, border-color .15s ease;
-  }
-  .day-wd { font-size: 12px; color: var(--hint); }
-  .day-num { font-family: var(--num); font-weight: 500; font-size: 20px; line-height: 1.1; }
-  .day-mo { font-size: 11px; color: var(--hint); min-height: 14px; }
-  .day[disabled] { opacity: .3; cursor: default; }
-  .day.full { border-style: dashed; }
-  .day.full .day-num { color: var(--hint); }
-  .day[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); border-style: solid; color: var(--on-accent); }
-  .day[aria-pressed="true"] .day-wd, .day[aria-pressed="true"] .day-mo,
-  .day[aria-pressed="true"] .day-num { color: var(--on-accent); }
-  .legend { color: var(--hint); font-size: 13px; margin-top: 6px; }
+  .nearest span { flex: 1; }
+  .nearest small { display: block; color: var(--hint); font-size: 13px; }
+  .nearest b { font-weight: 600; }
+  .nearest i { font-style: normal; font-size: 20px; }
 
-  .wait {
-    margin-top: 12px; padding: 14px; border-radius: 16px; background: var(--section);
+  /* Month calendar */
+  .cal { background: var(--section); border-radius: var(--radius); padding: 12px 10px 10px; }
+  .cal-head { display: flex; align-items: center; justify-content: space-between; padding: 0 4px 10px; }
+  .cal-title { font-family: var(--num); font-weight: 500; font-size: 16px; text-transform: capitalize; }
+  .cal-nav { display: flex; gap: 6px; }
+  .cal-nav button {
+    width: 34px; height: 34px; border-radius: 50%; border: 0; background: var(--bg); cursor: pointer;
+    display: grid; place-items: center; font-size: 18px; line-height: 1;
   }
+  .cal-nav button[disabled] { opacity: .3; cursor: default; }
+  .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+  .cal-wd { text-align: center; font-size: 12px; color: var(--hint); padding-bottom: 4px; }
+  .cell {
+    position: relative; aspect-ratio: 1 / 1.08; border: 0; border-radius: 12px; background: transparent;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+    cursor: pointer; padding: 0;
+    transition: background .15s ease, transform .15s ease;
+  }
+  .cell-num { font-family: var(--num); font-weight: 500; font-size: 15px; line-height: 1; }
+  .dots { display: flex; gap: 3px; height: 5px; }
+  .dots i { width: 5px; height: 5px; border-radius: 50%; background: var(--accent); }
+  .cell.free { background: var(--bg); }
+  .cell.full { background: transparent; box-shadow: inset 0 0 0 1.5px var(--accent-line); }
+  .cell.full .cell-num { color: var(--hint); }
+  .cell.full .dots i { background: transparent; box-shadow: inset 0 0 0 1px var(--hint); }
+  .cell.off, .cell.out { opacity: .32; cursor: default; }
+  .cell.blank { visibility: hidden; }
+  .cell.today .cell-num { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+  .cell[aria-pressed="true"] { background: var(--accent); box-shadow: none; color: var(--on-accent); }
+  .cell[aria-pressed="true"] .cell-num { color: var(--on-accent); }
+  .cell[aria-pressed="true"] .dots i { background: var(--on-accent); box-shadow: none; }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 10px; padding: 0 4px; font-size: 12px; color: var(--hint); }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .lg { width: 14px; height: 14px; border-radius: 4px; display: inline-block; }
+  .lg.free { background: var(--bg); box-shadow: inset 0 0 0 1px var(--sep); }
+  .lg.full { box-shadow: inset 0 0 0 1.5px var(--accent-line); }
+  .lg.off { background: var(--sep); }
+
+  .wait { margin-top: 12px; padding: 14px; border-radius: var(--radius); background: var(--section); }
   .wait p { margin: 0 0 10px; }
   .wait button {
     width: 100%; height: 46px; border-radius: 12px; border: 1.5px solid var(--accent);
@@ -152,101 +170,202 @@
   }
 
   /* Times */
-  .tgroup + .tgroup { margin-top: 14px; }
+  .tgroup + .tgroup { margin-top: 16px; }
   .tgroup-label { font-size: 14px; color: var(--hint); margin-bottom: 8px; }
   .times { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
   .time {
-    height: 46px; border-radius: 12px; border: 1.5px solid var(--sep); background: transparent;
-    font-family: var(--num); font-weight: 500; font-size: 15px; cursor: pointer;
+    position: relative; height: 54px; border-radius: 12px; border: 1.5px solid var(--sep); background: transparent;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; cursor: pointer;
     transition: background .15s ease, border-color .15s ease;
   }
+  .time b { font-family: var(--num); font-weight: 500; font-size: 15px; line-height: 1.1; }
+  .time small { font-size: 11px; color: var(--hint); }
   .time[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+  .time[aria-pressed="true"] small { color: var(--on-accent); opacity: .85; }
 
   /* Contacts */
   .field { display: block; padding: 0 14px; position: relative; }
   .field + .field::before { content: ""; position: absolute; top: 0; left: 14px; right: 0; border-top: 1px solid var(--sep); }
   .field span { display: block; font-size: 13px; color: var(--hint); padding-top: 9px; }
-  .field input {
-    width: 100%; border: 0; outline: 0; background: transparent;
-    font: inherit; font-size: 17px; color: var(--text); padding: 2px 0 10px;
-  }
+  .field input { width: 100%; border: 0; outline: 0; background: transparent; font: inherit; font-size: 17px; color: var(--text); padding: 2px 0 10px; }
   .field input::placeholder { color: var(--hint); opacity: .6; }
   .error { color: #d64545; font-size: 14px; margin-top: 8px; min-height: 20px; }
 
-  .banner { background: var(--section); border-radius: 14px; padding: 12px 14px; font-size: 14px; margin-bottom: 18px; }
-
   .fallback-btn {
-    position: fixed; left: 16px; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom));
+    position: fixed; left: 16px; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); z-index: 5;
     max-width: 488px; margin: 0 auto; height: 52px; border: 0; border-radius: 14px;
     background: var(--accent); color: var(--on-accent); font-weight: 600; font-size: 16px; cursor: pointer;
   }
   .fallback-btn[disabled] { opacity: .45; cursor: default; }
 
+  /* ======================= Cute theme ======================= */
+  [data-theme="cute"] { --radius: 22px; }
+  [data-theme="cute"] body {
+    background:
+      radial-gradient(120% 60% at 100% 0%, var(--accent-soft), transparent 60%),
+      radial-gradient(90% 50% at 0% 30%, rgba(186, 160, 255, .12), transparent 60%),
+      var(--bg);
+    background-attachment: fixed;
+  }
+  [data-theme="cute"] .list,
+  [data-theme="cute"] .cal,
+  [data-theme="cute"] .wait { box-shadow: 0 8px 24px -12px var(--accent-line); }
+  [data-theme="cute"] .ticket { border-radius: 26px; }
+  [data-theme="cute"] .step.done .step-n { font-size: 0; }
+  [data-theme="cute"] .step.done .step-n svg { display: block; }
+  [data-theme="cute"] .time, [data-theme="cute"] .cell { border-radius: 16px; }
+
+  /* Bear peeking over the chosen day and time */
+  [data-theme="cute"] .cell[aria-pressed="true"]::after,
+  [data-theme="cute"] .time[aria-pressed="true"]::after,
+  [data-theme="cute"] .svc[aria-pressed="true"] .svc-ico::after {
+    content: ""; position: absolute; left: 50%; top: -17px; width: 34px; height: 22px;
+    transform: translateX(-50%);
+    background: var(--bear-peek) center bottom / contain no-repeat;
+    animation: peek .35s cubic-bezier(.3, 1.6, .5, 1) both;
+    pointer-events: none;
+  }
+  [data-theme="cute"] .svc-ico { position: relative; }
+  [data-theme="cute"] .svc[aria-pressed="true"] .svc-ico::after { top: -15px; width: 30px; height: 19px; }
+  @keyframes peek { from { transform: translate(-50%, 10px); opacity: 0; } to { transform: translate(-50%, 0); opacity: 1; } }
+
+  /* Mascot sitting on the ticket */
+  [data-theme="cute"] .mascot {
+    display: block; position: absolute; right: 16px; top: -30px; width: 66px; height: 66px;
+    pointer-events: none; transform-origin: 50% 90%;
+  }
+  [data-theme="cute"] .mascot.happy { animation: wiggle .7s ease-in-out; }
+  @keyframes wiggle { 0%,100% { transform: rotate(0); } 25% { transform: rotate(-9deg); } 60% { transform: rotate(7deg); } }
+
+  /* Butterflies */
+  .sky { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 0; display: none; }
+  .sky.front { z-index: 3; }
+  [data-theme="cute"] .sky { display: block; }
+  .bf { position: absolute; left: 0; top: 0; width: var(--size, 30px); animation: var(--path) var(--dur, 18s) linear var(--delay, 0s) infinite; }
+  .bf svg { display: block; width: 100%; height: auto; animation: bob 1.6s ease-in-out infinite alternate; }
+  .bf .wl, .bf .wr { animation: flap var(--flap, .32s) ease-in-out infinite alternate; transform-origin: 20px 16px; }
+  @keyframes flap { from { transform: scaleX(1); } to { transform: scaleX(.28); } }
+  @keyframes bob { from { transform: translateY(-3px) rotate(-4deg); } to { transform: translateY(3px) rotate(5deg); } }
+  @keyframes pathA {
+    0% { transform: translate(-12vw, 14vh); } 25% { transform: translate(25vw, 6vh); }
+    50% { transform: translate(55vw, 18vh); } 75% { transform: translate(80vw, 8vh); } 100% { transform: translate(112vw, 16vh); }
+  }
+  @keyframes pathB {
+    0% { transform: translate(112vw, 52vh) scaleX(-1); } 30% { transform: translate(70vw, 40vh) scaleX(-1); }
+    60% { transform: translate(35vw, 58vh) scaleX(-1); } 100% { transform: translate(-12vw, 46vh) scaleX(-1); }
+  }
+  @keyframes pathC {
+    0% { transform: translate(10vw, 105vh); } 35% { transform: translate(30vw, 70vh); }
+    70% { transform: translate(64vw, 82vh); } 100% { transform: translate(90vw, -10vh); }
+  }
+  @keyframes pathD {
+    0% { transform: translate(90vw, -8vh) scaleX(-1); } 40% { transform: translate(60vw, 30vh) scaleX(-1); }
+    100% { transform: translate(-12vw, 88vh) scaleX(-1); }
+  }
+
+  /* Celebration */
+  .burst { position: fixed; left: 50%; bottom: 90px; z-index: 10; pointer-events: none; }
+  .burst i {
+    position: absolute; left: 0; top: 0; font-style: normal; font-size: 20px;
+    animation: fly-out .8s cubic-bezier(.2, .7, .3, 1) forwards;
+  }
+  @keyframes fly-out { from { transform: translate(-50%, 0) scale(.4); opacity: 1; }
+                       to { transform: translate(calc(-50% + var(--x)), var(--y)) scale(1.1) rotate(var(--r)); opacity: 0; } }
+
   @media (prefers-reduced-motion: reduce) {
     * { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+    .sky { display: none !important; }
   }
 </style>
 </head>
 <body>
-  <div class="top">
-    <p class="biz" id="biz"></p>
-    <div class="rating" id="rating"><b id="ratingValue"></b><span id="ratingCount"></span></div>
-  </div>
-  <h1 id="title">Онлайн-запись</h1>
+  <div class="sky" id="sky" aria-hidden="true"></div>
 
-  <div class="banner" id="banner" hidden></div>
-
-  <section class="ticket" aria-live="polite">
-    <div class="ticket-top">
-      <div class="ticket-service" id="tkService"><span class="empty">Услуга не выбрана</span></div>
-      <div class="ticket-meta" id="tkMeta"></div>
-      <span class="gift" id="tkGift" hidden></span>
+  <main class="app">
+    <div class="top">
+      <p class="biz" id="biz"></p>
+      <div class="rating" id="rating"><b id="ratingValue"></b><span id="ratingCount"></span></div>
     </div>
-    <div class="ticket-cut" aria-hidden="true"></div>
-    <div class="ticket-bottom">
-      <div class="ticket-date" id="tkDate"><span class="empty">День и время</span></div>
-      <div class="ticket-time" id="tkTime">--:--</div>
-    </div>
-  </section>
+    <h1 id="title">Онлайн-запись</h1>
 
-  <section class="step" id="stepService">
-    <h2><span class="step-n">1</span><span id="hService">Выберите услугу</span></h2>
-    <div class="list" id="services"></div>
-  </section>
+    <div class="banner" id="banner" hidden></div>
 
-  <section class="step locked" id="stepDay">
-    <h2><span class="step-n">2</span><span id="hDay">Выберите день</span></h2>
-    <div class="days" id="days"></div>
-    <div class="legend" id="legend" hidden></div>
-    <div class="wait" id="wait" hidden>
-      <p id="waitText"></p>
-      <button type="button" id="waitBtn"></button>
-    </div>
-    <p class="note" id="dayNote" hidden></p>
-  </section>
+    <section class="ticket" aria-live="polite">
+      <div class="mascot" id="mascot" aria-hidden="true"></div>
+      <div class="ticket-top">
+        <div class="ticket-service" id="tkService"><span class="empty">Услуга не выбрана</span></div>
+        <div class="ticket-meta" id="tkMeta"></div>
+        <span class="gift" id="tkGift" hidden></span>
+      </div>
+      <div class="ticket-cut" aria-hidden="true"></div>
+      <div class="ticket-bottom">
+        <div class="ticket-date" id="tkDate"><span class="empty">День и время</span></div>
+        <div class="ticket-time"><b id="tkTime">--:--</b><small id="tkUntil"></small></div>
+      </div>
+    </section>
 
-  <section class="step locked" id="stepTime">
-    <h2><span class="step-n">3</span><span id="hTime">Выберите время</span></h2>
-    <div id="times"></div>
-  </section>
+    <section class="step" id="stepService">
+      <h2><span class="step-n">1<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#paw"/></svg></span><span id="hService">Выберите услугу</span></h2>
+      <div class="list" id="services"></div>
+    </section>
 
-  <section class="step locked" id="stepContacts">
-    <h2><span class="step-n">4</span><span id="hContacts">Ваши контакты</span></h2>
-    <div class="list">
-      <label class="field"><span id="lName">Имя</span>
-        <input id="name" autocomplete="given-name" maxlength="60" placeholder="Как к вам обращаться">
-      </label>
-      <label class="field"><span id="lPhone">Телефон</span>
-        <input id="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="30" placeholder="+380 67 123 45 67">
-      </label>
-      <label class="field"><span id="lWish">Пожелания мастеру</span>
-        <input id="wish" maxlength="200" placeholder="Необязательно">
-      </label>
-    </div>
-    <div class="error" id="error"></div>
-  </section>
+    <section class="step locked" id="stepDay">
+      <h2><span class="step-n">2<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#paw"/></svg></span><span id="hDay">Выберите день</span></h2>
+      <button class="nearest" id="nearest" type="button" hidden></button>
+      <div class="cal">
+        <div class="cal-head">
+          <div class="cal-title" id="calTitle"></div>
+          <div class="cal-nav">
+            <button type="button" id="prevMonth" aria-label="Предыдущий месяц">‹</button>
+            <button type="button" id="nextMonth" aria-label="Следующий месяц">›</button>
+          </div>
+        </div>
+        <div class="cal-grid" id="calGrid"></div>
+        <div class="legend" id="legend"></div>
+      </div>
+      <div class="wait" id="wait" hidden>
+        <p id="waitText"></p>
+        <button type="button" id="waitBtn"></button>
+      </div>
+      <p class="note" id="dayNote" hidden></p>
+    </section>
 
+    <section class="step locked" id="stepTime">
+      <h2><span class="step-n">3<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#paw"/></svg></span><span id="hTime">Выберите время</span></h2>
+      <div id="times"></div>
+    </section>
+
+    <section class="step locked" id="stepContacts">
+      <h2><span class="step-n">4<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#paw"/></svg></span><span id="hContacts">Ваши контакты</span></h2>
+      <div class="list">
+        <label class="field"><span id="lName">Имя</span>
+          <input id="name" autocomplete="given-name" maxlength="60" placeholder="Как к вам обращаться">
+        </label>
+        <label class="field"><span id="lPhone">Телефон</span>
+          <input id="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="30" placeholder="+380 67 123 45 67">
+        </label>
+        <label class="field"><span id="lWish">Пожелания мастеру</span>
+          <input id="wish" maxlength="200" placeholder="Необязательно">
+        </label>
+      </div>
+      <div class="error" id="error"></div>
+    </section>
+  </main>
+
+  <div class="sky front" id="skyFront" aria-hidden="true"></div>
   <button class="fallback-btn" id="fallbackBtn" hidden disabled></button>
+
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="paw" viewBox="0 0 24 24">
+        <ellipse cx="12" cy="16" rx="5.2" ry="4.4" fill="currentColor"/>
+        <circle cx="6.2" cy="10.6" r="2.2" fill="currentColor"/>
+        <circle cx="9.6" cy="7.2" r="2.2" fill="currentColor"/>
+        <circle cx="14.4" cy="7.2" r="2.2" fill="currentColor"/>
+        <circle cx="17.8" cy="10.6" r="2.2" fill="currentColor"/>
+      </symbol>
+    </defs>
+  </svg>
 
 <script>
 (function () {
@@ -254,11 +373,11 @@
   const tg = window.Telegram && window.Telegram.WebApp;
   const inTelegram = !!(tg && tg.platform && tg.platform !== "unknown");
   const $ = (id) => document.getElementById(id);
+  const params = new URLSearchParams(location.search);
 
   // ---------- Data from the bot (in the link) ----------
-  function todayCode() { return dateToCode(new Date()); }
   function decodePayload() {
-    const raw = new URLSearchParams(location.search).get("p");
+    const raw = params.get("p");
     if (!raw) return null;
     try {
       const b64 = raw.replace(/-/g, "+").replace(/_/g, "/");
@@ -271,17 +390,20 @@
     for (let i = 0; i < bits.length; i += 4) out += parseInt(bits.slice(i, i + 4).padEnd(4, "0"), 2).toString(16);
     return out;
   }
+  function codeToDate(code) { return new Date(+code.slice(0, 4), +code.slice(4, 6) - 1, +code.slice(6, 8)); }
+  function dateToCode(d) { return "" + d.getFullYear() + String(d.getMonth() + 1).padStart(2, "0") + String(d.getDate()).padStart(2, "0"); }
+  function addDays(d, n) { const x = new Date(d); x.setDate(x.getDate() + n); return x; }
 
   let data = decodePayload();
   const demo = !data;
   if (demo) {
     data = {
       v: 2, g: Math.floor(Date.now() / 1000), b: "Демо: студия маникюра", cur: "грн", mn: "мин", u: "",
-      st: 30, ld: 60, nd: todayCode(), nm: 9 * 60, n: 14, a: "#A8326B", rv: [4.9, "23 отзыва"],
+      st: 30, ld: 60, nd: dateToCode(new Date()), nm: 9 * 60, n: 21, a: "#A8326B", rv: [4.9, "23 оценки"],
       wd: ["Пн","Вт","Ср","Чт","Пт","Сб","Вс"],
       mo: ["января","февраля","марта","апреля","мая","июня","июля","августа","сентября","октября","ноября","декабря"],
-      s: [["💅","Маникюр классический",500,60,"Форма, кутикула, уход"],
-          ["✨","Маникюр + гель-лак",800,90,"Покрытие держится 3 недели"],
+      s: [["💅","Маникюр классический",500,60,"форма, кутикула, уход"],
+          ["✨","Маникюр + гель-лак",800,90,"покрытие держится до 3 недель"],
           ["🧴","Снятие покрытия",200,30,""]],
       d: [], fw: [], tx: {}
     };
@@ -289,10 +411,16 @@
     for (let i = 0; i < data.n; i++) {
       const d = addDays(start, i);
       if (d.getDay() === 0) continue;
-      if (i === 3) { data.fw.push(dateToCode(d)); continue; }
-      data.d.push([dateToCode(d), 600, 18, data.s.map(() => bitsToHex("1".repeat(18)))]);
+      if (i % 5 === 3) { data.fw.push(dateToCode(d)); continue; }
+      let bits = "";
+      for (let k = 0; k < 18; k++) bits += ((k * 7 + i * 3) % 5 === 0) ? "0" : "1";
+      if (i % 4 === 1) bits = bits.replace(/1/g, (m, off) => off % 3 ? "0" : "1");
+      data.d.push([dateToCode(d), 600, 18, data.s.map(() => bitsToHex(bits))]);
     }
   }
+
+  const theme = data.th || params.get("theme") || "cute";
+  document.documentElement.dataset.theme = theme;
 
   const TX = Object.assign({
     title: "Онлайн-запись",
@@ -305,10 +433,16 @@
     wish: "Пожелания мастеру",
     button: "Записаться на {time}",
     choose: "Выберите время",
+    until: "до {time}",
+    nearest: "Ближайшее свободное время",
+    today: "сегодня",
+    tomorrow: "завтра",
     morning: "Утро", afternoon: "День", evening: "Вечер",
+    legend_free: "есть время",
+    legend_full: "занято, можно в лист ожидания",
+    legend_off: "выходной",
     full: "На {date} всё занято. Хотите, напишем, когда освободится время?",
     waitlist: "🔔 Сообщить, если освободится",
-    legend: "Пунктиром отмечены занятые дни: нажмите, чтобы встать в лист ожидания",
     busy: "На ближайшие дни всё занято. Выберите другую услугу или напишите мастеру в чат.",
     stale: "Расписание могло измениться. Чтобы обновить его, закройте окно и снова нажмите «Записаться».",
     bad_phone: "Проверьте номер: в нём должно быть не меньше 9 цифр.",
@@ -316,17 +450,23 @@
   }, data.tx || {});
 
   // ---------- Dates ----------
-  function codeToDate(code) { return new Date(+code.slice(0, 4), +code.slice(4, 6) - 1, +code.slice(6, 8)); }
-  function dateToCode(d) { return "" + d.getFullYear() + String(d.getMonth() + 1).padStart(2, "0") + String(d.getDate()).padStart(2, "0"); }
-  function addDays(d, n) { const x = new Date(d); x.setDate(x.getDate() + n); return x; }
+  const locale = (data.mo && data.mo[0] || "").startsWith("січ") ? "uk" : "ru";
   function weekday(d) { return data.wd[(d.getDay() + 6) % 7]; }
   function fmtDate(d) { return weekday(d) + ", " + d.getDate() + " " + data.mo[d.getMonth()]; }
+  function monthTitle(year, month) {
+    if (data.mon && data.mon[month]) return data.mon[month] + " " + year;
+    try {
+      const name = new Intl.DateTimeFormat(locale, { month: "long" }).format(new Date(year, month, 1));
+      return name + " " + year;
+    } catch (e) { return data.mo[month] + " " + year; }
+  }
   function hhmm(m) { return String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0"); }
   function money(p) { return p + (data.cur ? " " + data.cur : ""); }
   const discount = data.dc ? data.dc[0] : 0;
   function finalPrice(p) { return discount ? Math.round(p * (100 - discount) / 100) : p; }
 
   const today = codeToDate(data.nd);
+  const lastDay = addDays(today, data.n - 1);
   const dayIndex = {};
   (data.d || []).forEach((row) => { dayIndex[row[0]] = row; });
   const fullDays = new Set(data.fw || []);
@@ -351,9 +491,16 @@
     }
     return out;
   }
-  // Working day with no free time for this service (can join the waitlist)
-  function isFull(serviceIdx, code) {
-    return fullDays.has(code) || (dayIndex[code] && freeSlots(serviceIdx, code).length === 0);
+  function dayStatus(serviceIdx, code, d) {
+    if (d < today || d > lastDay) return "out";
+    const working = !!dayIndex[code] || fullDays.has(code);
+    if (!working) return "off";
+    if (serviceIdx === null) return "free";
+    return freeSlots(serviceIdx, code).length ? "free" : "full";
+  }
+  function relDay(d) {
+    const diff = Math.round((d - today) / 86400000);
+    return diff === 0 ? TX.today : diff === 1 ? TX.tomorrow : "";
   }
 
   // ---------- Theme ----------
@@ -375,14 +522,86 @@
     const bg = hexToRgb((tg && tg.themeParams && tg.themeParams.bg_color) || "") ||
       (getComputedStyle(document.body).backgroundColor.match(/\d+/g) || [255, 255, 255]).slice(0, 3).map(Number);
     const bgLum = (0.2126 * bg[0] + 0.7152 * bg[1] + 0.0722 * bg[2]) / 255;
-    const mix = (c) => Math.round(c + (255 - c) * 0.38);
-    root.setProperty("--accent-text", bgLum < 0.4 && lum < 0.5 ? `rgb(${mix(r)},${mix(g)},${mix(b)})` : `rgb(${r},${g},${b})`);
-    return { hex: "#" + rgb.map((v) => v.toString(16).padStart(2, "0")).join(""), dark: lum > 0.62 };
+    const mix = (c, k) => Math.round(c + (255 - c) * k);
+    root.setProperty("--accent-text", bgLum < 0.4 && lum < 0.5 ? `rgb(${mix(r, .38)},${mix(g, .38)},${mix(b, .38)})` : `rgb(${r},${g},${b})`);
+    return { hex: "#" + rgb.map((v) => v.toString(16).padStart(2, "0")).join(""), dark: lum > 0.62, rgb, mix };
   }
   const accent = applyAccent(data.a);
 
+  // ---------- Bears and butterflies ----------
+  const BEAR = {
+    fur: "#C99B72", furDark: "#A97A55", ear: "#F2C4B4", muzzle: "#F4DEC6", nose: "#4A3226", eye: "#33241B", cheek: "#F49FB0"
+  };
+  function bearSvg(peek) {
+    const B = BEAR;
+    const paws = peek
+      ? `<ellipse cx="17" cy="39" rx="6" ry="4.2" fill="${B.fur}" stroke="${B.furDark}" stroke-width="1"/>` +
+        `<ellipse cx="47" cy="39" rx="6" ry="4.2" fill="${B.fur}" stroke="${B.furDark}" stroke-width="1"/>`
+      : `<ellipse cx="17" cy="58" rx="7" ry="5" fill="${B.fur}" stroke="${B.furDark}" stroke-width="1.2"/>` +
+        `<ellipse cx="47" cy="58" rx="7" ry="5" fill="${B.fur}" stroke="${B.furDark}" stroke-width="1.2"/>`;
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 ${peek ? 42 : 64}">` +
+      `<circle cx="15" cy="15" r="9.5" fill="${B.fur}"/><circle cx="15" cy="15" r="5" fill="${B.ear}"/>` +
+      `<circle cx="49" cy="15" r="9.5" fill="${B.fur}"/><circle cx="49" cy="15" r="5" fill="${B.ear}"/>` +
+      `<circle cx="32" cy="33" r="22" fill="${B.fur}"/>` +
+      `<ellipse cx="20" cy="38" rx="4" ry="2.6" fill="${B.cheek}" opacity=".6"/>` +
+      `<ellipse cx="44" cy="38" rx="4" ry="2.6" fill="${B.cheek}" opacity=".6"/>` +
+      `<ellipse cx="32" cy="41" rx="9.5" ry="7" fill="${B.muzzle}"/>` +
+      `<ellipse cx="32" cy="37.6" rx="3.4" ry="2.5" fill="${B.nose}"/>` +
+      `<path d="M32 40.2v2.6M29 44c1.6 1.4 4.4 1.4 6 0" stroke="${B.nose}" stroke-width="1.4" fill="none" stroke-linecap="round"/>` +
+      `<circle cx="24.5" cy="30" r="2.7" fill="${B.eye}"/><circle cx="39.5" cy="30" r="2.7" fill="${B.eye}"/>` +
+      `<circle cx="25.4" cy="29.1" r=".9" fill="#fff"/><circle cx="40.4" cy="29.1" r=".9" fill="#fff"/>` +
+      paws + `</svg>`;
+  }
+  if (theme === "cute") {
+    const peek = "url(\"data:image/svg+xml," + encodeURIComponent(bearSvg(true)) + "\")";
+    document.documentElement.style.setProperty("--bear-peek", peek);
+    $("mascot").innerHTML = bearSvg(false);
+  }
+
+  function butterflySvg(c1, c2) {
+    return `<svg viewBox="0 0 40 32" xmlns="http://www.w3.org/2000/svg">` +
+      `<g class="wl"><path d="M19 15C14 3 3 1 2.5 8.5 2 14 9 17 19 16Z" fill="${c1}"/>` +
+      `<path d="M19 17C11 17 5 21 7.5 26.5 10 31 17 25 19.5 18Z" fill="${c2}"/>` +
+      `<circle cx="9" cy="9" r="2.2" fill="#fff" opacity=".7"/><circle cx="11" cy="23.5" r="1.5" fill="#fff" opacity=".6"/></g>` +
+      `<g class="wr"><path d="M21 15C26 3 37 1 37.5 8.5 38 14 31 17 21 16Z" fill="${c1}"/>` +
+      `<path d="M21 17C29 17 35 21 32.5 26.5 30 31 23 25 20.5 18Z" fill="${c2}"/>` +
+      `<circle cx="31" cy="9" r="2.2" fill="#fff" opacity=".7"/><circle cx="29" cy="23.5" r="1.5" fill="#fff" opacity=".6"/></g>` +
+      `<ellipse cx="20" cy="17" rx="1.5" ry="7.5" fill="#5b3a4a"/>` +
+      `<path d="M19.4 10C18 6 16.5 5 15 5M20.6 10C22 6 23.5 5 25 5" stroke="#5b3a4a" stroke-width=".9" fill="none" stroke-linecap="round"/>` +
+      `</svg>`;
+  }
+  function spawnButterflies() {
+    if (theme !== "cute") return;
+    const [r, g, b] = accent.rgb;
+    const tint = (k) => `rgb(${accent.mix(r, k)},${accent.mix(g, k)},${accent.mix(b, k)})`;
+    const palettes = [[tint(.35), tint(.6)], ["#b9a3ff", "#e3d8ff"], ["#ffb38a", "#ffe0cc"], [tint(.15), "#ffd6e7"]];
+    const flights = [
+      { path: "pathA", dur: 19, delay: -3, size: 30, flap: .3, front: false },
+      { path: "pathB", dur: 23, delay: -11, size: 26, flap: .26, front: false },
+      { path: "pathC", dur: 27, delay: -6, size: 34, flap: .34, front: false },
+      { path: "pathD", dur: 31, delay: -18, size: 22, flap: .24, front: true },
+    ];
+    flights.forEach((f, i) => {
+      const el = document.createElement("div");
+      el.className = "bf";
+      el.style.setProperty("--path", f.path);
+      el.style.setProperty("--dur", f.dur + "s");
+      el.style.setProperty("--delay", f.delay + "s");
+      el.style.setProperty("--size", f.size + "px");
+      el.style.setProperty("--flap", f.flap + "s");
+      el.innerHTML = butterflySvg(palettes[i][0], palettes[i][1]);
+      (f.front ? $("skyFront") : $("sky")).appendChild(el);
+    });
+  }
+
   // ---------- State ----------
-  const state = { s: null, d: null, m: null, wait: null };
+  const state = { s: null, d: null, m: null, wait: null, month: 0 };
+  const months = [];
+  for (let y = today.getFullYear(), mo = today.getMonth(); ; ) {
+    months.push([y, mo]);
+    if (y === lastDay.getFullYear() && mo === lastDay.getMonth()) break;
+    mo += 1; if (mo > 11) { mo = 0; y += 1; }
+  }
   const haptic = () => { try { tg && tg.HapticFeedback && tg.HapticFeedback.selectionChanged(); } catch (e) {} };
 
   // ---------- Static texts ----------
@@ -396,6 +615,10 @@
   $("lPhone").textContent = TX.phone;
   $("lWish").textContent = TX.wish;
   $("waitBtn").textContent = TX.waitlist;
+  $("legend").innerHTML =
+    `<span><i class="lg free"></i>${TX.legend_free}</span>` +
+    `<span><i class="lg full"></i>${TX.legend_full}</span>` +
+    `<span><i class="lg off"></i>${TX.legend_off}</span>`;
   if (data.u) $("name").value = data.u;
   if (data.ph) $("phone").value = data.ph;
   if (data.rv) {
@@ -403,7 +626,6 @@
     $("ratingCount").textContent = data.rv[1];
     $("rating").style.display = "flex";
   }
-
   const ageMin = (Date.now() / 1000 - data.g) / 60;
   if (demo) { $("banner").textContent = TX.demo; $("banner").hidden = false; }
   else if (ageMin > 180) { $("banner").textContent = TX.stale; $("banner").hidden = false; }
@@ -422,43 +644,68 @@
       b.querySelector(".svc-name").textContent = svc[1];
       b.querySelector(".svc-desc").textContent = svc[3] + " " + (data.mn || "мин") + (svc[4] ? ", " + svc[4] : "");
       const price = b.querySelector(".svc-price");
-      if (discount) {
-        const s = document.createElement("s"); s.textContent = money(svc[2]); price.appendChild(s);
-      }
+      if (discount) { const s = document.createElement("s"); s.textContent = money(svc[2]); price.appendChild(s); }
       const p = document.createElement("b"); p.textContent = money(finalPrice(svc[2])); price.appendChild(p);
       b.addEventListener("click", () => selectService(i));
       box.appendChild(b);
     });
   }
 
-  function renderDays() {
-    const box = $("days");
-    box.innerHTML = "";
-    let anyFree = false, anyFull = false;
+  function firstFree(serviceIdx) {
     for (let i = 0; i < data.n; i++) {
-      const d = addDays(today, i);
-      const code = dateToCode(d);
-      const free = state.s !== null && freeSlots(state.s, code).length > 0;
-      const full = state.s !== null && !free && isFull(state.s, code);
-      anyFree = anyFree || free; anyFull = anyFull || full;
-      const b = document.createElement("button");
-      b.className = "day" + (full ? " full" : "");
-      b.type = "button";
-      b.disabled = !free && !full;
-      b.setAttribute("aria-pressed", String(state.d === code || state.wait === code));
-      b.setAttribute("aria-label", fmtDate(d) + (full ? ", занято" : ""));
-      const showMonth = i === 0 || d.getDate() === 1;
-      b.innerHTML = `<span class="day-wd"></span><span class="day-num"></span><span class="day-mo"></span>`;
-      b.querySelector(".day-wd").textContent = weekday(d);
-      b.querySelector(".day-num").textContent = d.getDate();
-      b.querySelector(".day-mo").textContent = showMonth ? data.mo[d.getMonth()].slice(0, 3) : "";
-      b.addEventListener("click", () => (free ? selectDay(code) : selectFull(code)));
-      box.appendChild(b);
+      const code = dateToCode(addDays(today, i));
+      const slots = freeSlots(serviceIdx, code);
+      if (slots.length) return [code, slots[0]];
     }
-    $("legend").textContent = TX.legend;
-    $("legend").hidden = !(anyFull && state.s !== null);
+    return null;
+  }
+
+  function renderNearest() {
+    const btn = $("nearest");
+    const nf = state.s !== null ? firstFree(state.s) : null;
+    if (!nf) { btn.hidden = true; return; }
+    const d = codeToDate(nf[0]);
+    const rel = relDay(d);
+    btn.innerHTML = `<i>⚡</i><span><small></small><b></b></span>`;
+    btn.querySelector("small").textContent = TX.nearest;
+    btn.querySelector("b").textContent = (rel ? rel[0].toUpperCase() + rel.slice(1) + ", " : fmtDate(d) + ", ") + hhmm(nf[1]);
+    btn.onclick = () => { selectDay(nf[0], true); selectTime(nf[1]); };
+    btn.hidden = state.d === nf[0] && state.m === nf[1];
+  }
+
+  function renderCalendar() {
+    const [year, month] = months[state.month];
+    $("calTitle").textContent = monthTitle(year, month);
+    $("prevMonth").disabled = state.month === 0;
+    $("nextMonth").disabled = state.month === months.length - 1;
+    const grid = $("calGrid");
+    grid.innerHTML = "";
+    data.wd.forEach((w) => { const el = document.createElement("div"); el.className = "cal-wd"; el.textContent = w; grid.appendChild(el); });
+    const first = new Date(year, month, 1);
+    const offset = (first.getDay() + 6) % 7;
+    for (let i = 0; i < offset; i++) { const el = document.createElement("div"); el.className = "cell blank"; grid.appendChild(el); }
+    const days = new Date(year, month + 1, 0).getDate();
+    let anyFree = false;
+    for (let day = 1; day <= days; day++) {
+      const d = new Date(year, month, day);
+      const code = dateToCode(d);
+      const status = dayStatus(state.s, code, d);
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "cell " + status + (code === data.nd ? " today" : "");
+      b.disabled = status === "off" || status === "out";
+      b.setAttribute("aria-pressed", String(state.d === code || state.wait === code));
+      const count = state.s !== null && status === "free" ? freeSlots(state.s, code).length : 0;
+      if (status === "free" && state.s !== null) anyFree = true;
+      b.setAttribute("aria-label", fmtDate(d) + (status === "full" ? ", занято" : count ? ", свободно: " + count : ""));
+      const dots = status === "full" ? 1 : count >= 6 ? 3 : count >= 3 ? 2 : count >= 1 ? 1 : 0;
+      b.innerHTML = `<span class="cell-num">${day}</span><span class="dots">${"<i></i>".repeat(dots)}</span>`;
+      if (status === "free") b.addEventListener("click", () => selectDay(code));
+      if (status === "full") b.addEventListener("click", () => selectFull(code));
+      grid.appendChild(b);
+    }
     const note = $("dayNote");
-    if (state.s !== null && !anyFree) { note.textContent = TX.busy; note.hidden = false; }
+    if (state.s !== null && !firstFree(state.s)) { note.textContent = TX.busy; note.hidden = false; }
     else note.hidden = true;
     $("wait").hidden = !state.wait;
     if (state.wait) $("waitText").textContent = TX.full.replace("{date}", fmtDate(codeToDate(state.wait)));
@@ -468,6 +715,7 @@
     const box = $("times");
     box.innerHTML = "";
     if (state.s === null || !state.d) return;
+    const dur = data.s[state.s][3];
     const groups = [[TX.morning, 0, 720], [TX.afternoon, 720, 1020], [TX.evening, 1020, 1440]];
     const slots = freeSlots(state.s, state.d);
     groups.forEach(([label, from, to]) => {
@@ -482,7 +730,7 @@
         const b = document.createElement("button");
         b.className = "time";
         b.type = "button";
-        b.textContent = hhmm(m);
+        b.innerHTML = `<b>${hhmm(m)}</b><small>${TX.until.replace("{time}", hhmm(m + dur))}</small>`;
         b.setAttribute("aria-pressed", String(state.m === m));
         b.addEventListener("click", () => selectTime(m));
         grid.appendChild(b);
@@ -493,7 +741,7 @@
 
   function setTicket() {
     const svc = state.s !== null ? data.s[state.s] : null;
-    const tkS = $("tkService"), tkM = $("tkMeta"), tkD = $("tkDate"), tkT = $("tkTime"), gift = $("tkGift");
+    const tkS = $("tkService"), tkM = $("tkMeta"), tkD = $("tkDate"), gift = $("tkGift");
     if (svc) {
       tkS.textContent = (svc[0] ? svc[0] + " " : "") + svc[1];
       tkM.innerHTML = "";
@@ -501,25 +749,25 @@
         const s = document.createElement("s"); s.textContent = money(svc[2]);
         const f = document.createElement("span"); f.className = "final"; f.textContent = " " + money(finalPrice(svc[2]));
         tkM.appendChild(s); tkM.appendChild(f);
-      } else {
-        tkM.appendChild(document.createTextNode(money(svc[2])));
-      }
+      } else tkM.appendChild(document.createTextNode(money(svc[2])));
       tkM.appendChild(document.createTextNode(", " + svc[3] + " " + (data.mn || "мин")));
     }
     if (discount) { gift.textContent = "🎁 −" + discount + "%: " + data.dc[1]; gift.hidden = false; }
     if (state.d) {
       const d = codeToDate(state.d);
-      const diff = Math.round((d - today) / 86400000);
-      const rel = diff === 0 ? "сегодня" : diff === 1 ? "завтра" : "";
+      const rel = relDay(d);
       tkD.innerHTML = "";
       if (rel) { const sm = document.createElement("small"); sm.textContent = rel; tkD.appendChild(sm); }
       tkD.appendChild(document.createTextNode(fmtDate(d)));
-    } else if (svc) {
-      tkD.innerHTML = `<span class="empty">День и время</span>`;
-    }
-    tkT.textContent = state.m !== null ? hhmm(state.m) : "--:--";
+    } else if (svc) tkD.innerHTML = `<span class="empty">День и время</span>`;
+    $("tkTime").textContent = state.m !== null ? hhmm(state.m) : "--:--";
+    $("tkUntil").textContent = state.m !== null && svc ? TX.until.replace("{time}", hhmm(state.m + svc[3])) : "";
   }
   function pop(el) { el.classList.remove("pop"); void el.offsetWidth; el.classList.add("pop"); }
+  function cheer() {
+    const m = $("mascot");
+    m.classList.remove("happy"); void m.offsetWidth; m.classList.add("happy");
+  }
   function setStep(id, unlocked, done) {
     const el = $(id);
     el.classList.toggle("locked", !unlocked);
@@ -528,38 +776,46 @@
   function reveal(id) { setTimeout(() => $(id).scrollIntoView({ behavior: "smooth", block: "start" }), 60); }
 
   // ---------- Actions ----------
+  function monthOf(code) {
+    const d = codeToDate(code);
+    const idx = months.findIndex(([y, mo]) => y === d.getFullYear() && mo === d.getMonth());
+    return idx < 0 ? 0 : idx;
+  }
   function selectService(i) {
     haptic();
     state.s = i;
     state.wait = null;
     if (state.d && !freeSlots(i, state.d).length) state.d = null;
     if (state.m !== null && (!state.d || !freeSlots(i, state.d).includes(state.m))) state.m = null;
-    renderServices(); renderDays(); renderTimes();
-    setTicket(); pop($("tkService"));
+    const nf = firstFree(i);
+    if (!state.d && nf) state.month = monthOf(nf[0]);
+    renderServices(); renderNearest(); renderCalendar(); renderTimes();
+    setTicket(); pop($("tkService")); cheer();
     setStep("stepService", true, true);
     setStep("stepDay", true, !!state.d);
     setStep("stepTime", !!state.d, state.m !== null);
     updateButton();
     if (!state.d) reveal("stepDay");
   }
-  function selectDay(code) {
-    haptic();
+  function selectDay(code, silent) {
+    if (!silent) haptic();
     state.d = code;
     state.wait = null;
+    state.month = monthOf(code);
     if (state.m !== null && !freeSlots(state.s, code).includes(state.m)) state.m = null;
-    renderDays(); renderTimes();
+    renderNearest(); renderCalendar(); renderTimes();
     setTicket(); pop($("tkDate"));
     setStep("stepDay", true, true);
     setStep("stepTime", true, state.m !== null);
     updateButton();
-    reveal("stepTime");
+    if (!silent) reveal("stepTime");
   }
   function selectFull(code) {
     haptic();
     state.wait = code;
     state.d = null;
     state.m = null;
-    renderDays(); renderTimes(); setTicket();
+    renderNearest(); renderCalendar(); renderTimes(); setTicket();
     setStep("stepDay", true, false);
     setStep("stepTime", false, false);
     updateButton();
@@ -567,8 +823,8 @@
   function selectTime(m) {
     haptic();
     state.m = m;
-    renderTimes();
-    setTicket(); pop($("tkTime"));
+    renderNearest(); renderTimes();
+    setTicket(); pop($("tkTime")); cheer();
     setStep("stepTime", true, true);
     updateButton();
     reveal("stepContacts");
@@ -597,15 +853,37 @@
     }
   }
 
+  function celebrate(done) {
+    const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (theme !== "cute" || reduce) { done(); return; }
+    cheer();
+    const box = document.createElement("div");
+    box.className = "burst";
+    const pieces = ["💗", "🦋", "✨", "💕", "🦋", "💗", "✨", "💖", "🦋", "💕", "✨", "💗"];
+    pieces.forEach((p, i) => {
+      const el = document.createElement("i");
+      const angle = (Math.PI * 2 * i) / pieces.length;
+      el.textContent = p;
+      el.style.setProperty("--x", Math.round(Math.cos(angle) * 140) + "px");
+      el.style.setProperty("--y", Math.round(Math.sin(angle) * 110 - 160) + "px");
+      el.style.setProperty("--r", (i % 2 ? 25 : -25) + "deg");
+      el.style.animationDelay = (i % 4) * 40 + "ms";
+      box.appendChild(el);
+    });
+    document.body.appendChild(box);
+    setTimeout(done, 750);
+  }
   function send(payload) {
     const json = JSON.stringify(payload);
     if (inTelegram) {
       try { tg.HapticFeedback.notificationOccurred("success"); } catch (e) {}
-      tg.sendData(json);
+      celebrate(() => tg.sendData(json));
     } else {
-      $("banner").textContent = demo ? TX.demo : "Данные для бота: " + json;
-      $("banner").hidden = false;
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      celebrate(() => {
+        $("banner").textContent = demo ? TX.demo : "Данные для бота: " + json;
+        $("banner").hidden = false;
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
     }
   }
   function submit() {
@@ -615,6 +893,8 @@
     send({ s: state.s, d: state.d, m: state.m, n: $("name").value.trim(), p: phone, c: $("wish").value.trim() });
   }
 
+  $("prevMonth").addEventListener("click", () => { if (state.month > 0) { state.month--; haptic(); renderCalendar(); } });
+  $("nextMonth").addEventListener("click", () => { if (state.month < months.length - 1) { state.month++; haptic(); renderCalendar(); } });
   $("name").addEventListener("input", updateButton);
   $("phone").addEventListener("input", () => { $("error").textContent = ""; updateButton(); });
   $("phone").addEventListener("blur", () => {
@@ -631,8 +911,9 @@
     tg.MainButton.onClick(submit);
   }
 
+  spawnButterflies();
   renderServices();
-  renderDays();
+  renderCalendar();
   setTicket();
   updateButton();
   if (data.s.length === 1) selectService(0);
