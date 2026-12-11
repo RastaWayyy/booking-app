@@ -18,8 +18,8 @@
     --accent: #A8326B;
     --accent-soft: rgba(168, 50, 107, .12);
     --accent-line: rgba(168, 50, 107, .35);
-    --on-accent: #ffffff;
     --accent-text: #A8326B;
+    --on-accent: #ffffff;
     --num: "Unbounded", "Onest", system-ui, sans-serif;
     --ui: "Onest", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   }
@@ -37,7 +37,14 @@
   :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
   /* ---------- Header ---------- */
-  .biz { margin: 0 0 2px; color: var(--hint); font-size: 15px; }
+  .top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 2px; }
+  .biz { margin: 0; color: var(--hint); font-size: 15px; }
+  .rating {
+    display: none; align-items: baseline; gap: 6px; flex: none;
+    font-size: 13px; color: var(--hint);
+  }
+  .rating b { font-family: var(--num); font-weight: 500; font-size: 14px; color: var(--text); }
+  .rating b::before { content: "★ "; color: #f2b01e; }
   h1 {
     margin: 0 0 18px;
     font-family: var(--num);
@@ -48,48 +55,30 @@
   }
 
   /* ---------- Ticket ---------- */
-  .ticket {
-    position: relative;
-    background: var(--accent-soft);
-    border-radius: 20px;
-    margin-bottom: 26px;
-    overflow: hidden;
-  }
+  .ticket { position: relative; background: var(--accent-soft); border-radius: 20px; margin-bottom: 26px; overflow: hidden; }
   .ticket-top { padding: 16px 18px 14px; }
   .ticket-service { font-weight: 600; font-size: 17px; min-height: 24px; }
   .ticket-meta { color: var(--hint); font-size: 14px; margin-top: 2px; min-height: 20px; }
-  .ticket-cut {
-    position: relative;
-    height: 0;
-    border-top: 2px dashed var(--accent-line);
-    margin: 0 18px;
+  .ticket-meta s { opacity: .8; }
+  .ticket-meta .final { color: var(--text); font-weight: 600; }
+  .gift {
+    display: inline-block; margin-top: 8px;
+    padding: 3px 10px; border-radius: 999px;
+    background: var(--accent); color: var(--on-accent);
+    font-size: 13px; font-weight: 500;
   }
+  .ticket-cut { position: relative; height: 0; border-top: 2px dashed var(--accent-line); margin: 0 18px; }
   .ticket-cut::before, .ticket-cut::after {
-    content: "";
-    position: absolute;
-    top: -12px;
-    width: 22px; height: 22px;
-    border-radius: 50%;
-    background: var(--bg);
+    content: ""; position: absolute; top: -12px; width: 22px; height: 22px; border-radius: 50%; background: var(--bg);
   }
   .ticket-cut::before { left: -30px; }
   .ticket-cut::after { right: -30px; }
-  .ticket-bottom {
-    display: flex;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: 12px;
-    padding: 14px 18px 16px;
-  }
+  .ticket-bottom { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; padding: 14px 18px 16px; }
   .ticket-date { font-size: 15px; }
   .ticket-date small { display: block; color: var(--hint); font-size: 13px; }
   .ticket-time {
-    font-family: var(--num);
-    font-weight: 700;
-    font-size: 34px;
-    line-height: 1;
-    color: var(--accent-text);
-    letter-spacing: -0.02em;
+    font-family: var(--num); font-weight: 700; font-size: 34px; line-height: 1;
+    color: var(--accent-text); letter-spacing: -0.02em;
   }
   .empty { color: var(--hint); font-weight: 400; }
   .pop { animation: pop .28s ease-out; }
@@ -98,130 +87,98 @@
   /* ---------- Steps ---------- */
   .step { margin-bottom: 26px; transition: opacity .25s ease; }
   .step.locked { opacity: .35; pointer-events: none; }
-  .step h2 {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    margin: 0 0 12px;
-    font-size: 18px;
-    font-weight: 600;
-  }
+  .step h2 { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; font-size: 18px; font-weight: 600; }
   .step-n {
-    flex: none;
-    width: 26px; height: 26px;
-    border-radius: 50%;
+    flex: none; width: 26px; height: 26px; border-radius: 50%;
     display: grid; place-items: center;
-    font-family: var(--num);
-    font-size: 12px;
-    font-weight: 500;
-    border: 1.5px solid var(--accent-line);
-    color: var(--accent-text);
+    font-family: var(--num); font-size: 12px; font-weight: 500;
+    border: 1.5px solid var(--accent-line); color: var(--accent-text);
   }
   .step.done .step-n { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
-  .note { color: var(--hint); font-size: 14px; margin: -4px 0 12px; }
+  .note { color: var(--hint); font-size: 14px; margin: 8px 0 0; }
 
-  /* Services: grouped list */
+  /* Services */
   .list { background: var(--section); border-radius: 16px; overflow: hidden; }
   .svc {
-    display: flex; align-items: center; gap: 12px;
-    width: 100%;
-    padding: 12px 14px;
-    border: 0; background: transparent; text-align: left; cursor: pointer;
-    position: relative;
-    transition: background .15s ease;
+    display: flex; align-items: center; gap: 12px; width: 100%;
+    padding: 12px 14px; border: 0; background: transparent; text-align: left; cursor: pointer;
+    position: relative; transition: background .15s ease;
   }
-  .svc + .svc::before {
-    content: ""; position: absolute; top: 0; left: 66px; right: 0;
-    border-top: 1px solid var(--sep);
-  }
+  .svc + .svc::before { content: ""; position: absolute; top: 0; left: 66px; right: 0; border-top: 1px solid var(--sep); }
   .svc-ico {
-    flex: none;
-    width: 40px; height: 40px; border-radius: 50%;
-    display: grid; place-items: center;
-    font-size: 20px;
-    background: var(--accent-soft);
-    transition: background .15s ease;
+    flex: none; width: 40px; height: 40px; border-radius: 50%;
+    display: grid; place-items: center; font-size: 20px;
+    background: var(--accent-soft); transition: background .15s ease;
   }
   .svc-body { flex: 1; min-width: 0; }
-  .svc-name { font-weight: 500; }
-  .svc-dur { color: var(--hint); font-size: 14px; }
-  .svc-price { font-family: var(--num); font-weight: 500; font-size: 15px; white-space: nowrap; }
+  .svc-name { font-weight: 500; display: block; }
+  .svc-desc { color: var(--hint); font-size: 14px; display: block; }
+  .svc-price { text-align: right; white-space: nowrap; }
+  .svc-price b { display: block; font-family: var(--num); font-weight: 500; font-size: 15px; }
+  .svc-price s { display: block; color: var(--hint); font-size: 12px; }
   .svc[aria-pressed="true"] { background: var(--accent-soft); }
   .svc[aria-pressed="true"] .svc-ico { background: var(--accent); }
 
-  /* Days: horizontal strip */
+  /* Days */
   .days {
-    display: flex; gap: 8px;
-    overflow-x: auto;
-    scroll-snap-type: x proximity;
-    margin: 0 -16px; padding: 2px 16px 6px;
-    scrollbar-width: none;
+    display: flex; gap: 8px; overflow-x: auto; scroll-snap-type: x proximity;
+    margin: 0 -16px; padding: 2px 16px 6px; scrollbar-width: none;
   }
   .days::-webkit-scrollbar { display: none; }
   .day {
-    flex: none;
-    scroll-snap-align: start;
-    width: 58px; padding: 9px 0 10px;
-    border-radius: 16px;
-    border: 1.5px solid var(--sep);
-    background: transparent;
-    display: flex; flex-direction: column; align-items: center; gap: 2px;
-    cursor: pointer;
+    flex: none; scroll-snap-align: start; width: 58px; padding: 9px 0 10px;
+    border-radius: 16px; border: 1.5px solid var(--sep); background: transparent;
+    display: flex; flex-direction: column; align-items: center; gap: 2px; cursor: pointer;
     transition: background .15s ease, border-color .15s ease;
   }
   .day-wd { font-size: 12px; color: var(--hint); }
   .day-num { font-family: var(--num); font-weight: 500; font-size: 20px; line-height: 1.1; }
   .day-mo { font-size: 11px; color: var(--hint); min-height: 14px; }
-  .day[disabled] { opacity: .32; cursor: default; }
-  .day[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
-  .day[aria-pressed="true"] .day-wd, .day[aria-pressed="true"] .day-mo { color: var(--on-accent); opacity: .85; }
+  .day[disabled] { opacity: .3; cursor: default; }
+  .day.full { border-style: dashed; }
+  .day.full .day-num { color: var(--hint); }
+  .day[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); border-style: solid; color: var(--on-accent); }
+  .day[aria-pressed="true"] .day-wd, .day[aria-pressed="true"] .day-mo,
+  .day[aria-pressed="true"] .day-num { color: var(--on-accent); }
+  .legend { color: var(--hint); font-size: 13px; margin-top: 6px; }
 
-  /* Times: grouped chips */
+  .wait {
+    margin-top: 12px; padding: 14px; border-radius: 16px; background: var(--section);
+  }
+  .wait p { margin: 0 0 10px; }
+  .wait button {
+    width: 100%; height: 46px; border-radius: 12px; border: 1.5px solid var(--accent);
+    background: transparent; color: var(--accent-text); font-weight: 600; cursor: pointer;
+  }
+
+  /* Times */
   .tgroup + .tgroup { margin-top: 14px; }
   .tgroup-label { font-size: 14px; color: var(--hint); margin-bottom: 8px; }
   .times { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
   .time {
-    height: 46px;
-    border-radius: 12px;
-    border: 1.5px solid var(--sep);
-    background: transparent;
-    font-family: var(--num); font-weight: 500; font-size: 15px;
-    cursor: pointer;
+    height: 46px; border-radius: 12px; border: 1.5px solid var(--sep); background: transparent;
+    font-family: var(--num); font-weight: 500; font-size: 15px; cursor: pointer;
     transition: background .15s ease, border-color .15s ease;
   }
   .time[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 
   /* Contacts */
   .field { display: block; padding: 0 14px; position: relative; }
-  .field + .field::before {
-    content: ""; position: absolute; top: 0; left: 14px; right: 0;
-    border-top: 1px solid var(--sep);
-  }
+  .field + .field::before { content: ""; position: absolute; top: 0; left: 14px; right: 0; border-top: 1px solid var(--sep); }
   .field span { display: block; font-size: 13px; color: var(--hint); padding-top: 9px; }
   .field input {
-    width: 100%;
-    border: 0; outline: 0; background: transparent;
-    font: inherit; font-size: 17px; color: var(--text);
-    padding: 2px 0 10px;
+    width: 100%; border: 0; outline: 0; background: transparent;
+    font: inherit; font-size: 17px; color: var(--text); padding: 2px 0 10px;
   }
   .field input::placeholder { color: var(--hint); opacity: .6; }
   .error { color: #d64545; font-size: 14px; margin-top: 8px; min-height: 20px; }
 
-  .banner {
-    background: var(--section);
-    border-radius: 14px;
-    padding: 12px 14px;
-    font-size: 14px;
-    margin-bottom: 18px;
-  }
+  .banner { background: var(--section); border-radius: 14px; padding: 12px 14px; font-size: 14px; margin-bottom: 18px; }
 
-  /* Fallback button outside Telegram */
   .fallback-btn {
     position: fixed; left: 16px; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom));
-    max-width: 488px; margin: 0 auto;
-    height: 52px; border: 0; border-radius: 14px;
-    background: var(--accent); color: var(--on-accent);
-    font-weight: 600; font-size: 16px; cursor: pointer;
+    max-width: 488px; margin: 0 auto; height: 52px; border: 0; border-radius: 14px;
+    background: var(--accent); color: var(--on-accent); font-weight: 600; font-size: 16px; cursor: pointer;
   }
   .fallback-btn[disabled] { opacity: .45; cursor: default; }
 
@@ -231,7 +188,10 @@
 </style>
 </head>
 <body>
-  <p class="biz" id="biz"></p>
+  <div class="top">
+    <p class="biz" id="biz"></p>
+    <div class="rating" id="rating"><b id="ratingValue"></b><span id="ratingCount"></span></div>
+  </div>
   <h1 id="title">Онлайн-запись</h1>
 
   <div class="banner" id="banner" hidden></div>
@@ -240,6 +200,7 @@
     <div class="ticket-top">
       <div class="ticket-service" id="tkService"><span class="empty">Услуга не выбрана</span></div>
       <div class="ticket-meta" id="tkMeta"></div>
+      <span class="gift" id="tkGift" hidden></span>
     </div>
     <div class="ticket-cut" aria-hidden="true"></div>
     <div class="ticket-bottom">
@@ -256,6 +217,11 @@
   <section class="step locked" id="stepDay">
     <h2><span class="step-n">2</span><span id="hDay">Выберите день</span></h2>
     <div class="days" id="days"></div>
+    <div class="legend" id="legend" hidden></div>
+    <div class="wait" id="wait" hidden>
+      <p id="waitText"></p>
+      <button type="button" id="waitBtn"></button>
+    </div>
     <p class="note" id="dayNote" hidden></p>
   </section>
 
@@ -273,6 +239,9 @@
       <label class="field"><span id="lPhone">Телефон</span>
         <input id="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="30" placeholder="+380 67 123 45 67">
       </label>
+      <label class="field"><span id="lWish">Пожелания мастеру</span>
+        <input id="wish" maxlength="200" placeholder="Необязательно">
+      </label>
     </div>
     <div class="error" id="error"></div>
   </section>
@@ -287,45 +256,42 @@
   const $ = (id) => document.getElementById(id);
 
   // ---------- Data from the bot (in the link) ----------
-  const DEMO = {
-    v: 1, g: Math.floor(Date.now() / 1000), b: "Демо: студия маникюра", cur: "грн", mn: "мин", u: "",
-    st: 30, ld: 60, nd: todayCode(), nm: 9 * 60, n: 14, a: "#A8326B",
-    wd: ["Пн","Вт","Ср","Чт","Пт","Сб","Вс"],
-    mo: ["января","февраля","марта","апреля","мая","июня","июля","августа","сентября","октября","ноября","декабря"],
-    s: [["💅","Маникюр классический",500,60],["✨","Маникюр + гель-лак",800,90],["🧴","Снятие покрытия",200,30]],
-    d: [], tx: {}
-  };
-  function todayCode() {
-    const d = new Date();
-    return "" + d.getFullYear() + String(d.getMonth() + 1).padStart(2, "0") + String(d.getDate()).padStart(2, "0");
-  }
+  function todayCode() { return dateToCode(new Date()); }
   function decodePayload() {
     const raw = new URLSearchParams(location.search).get("p");
     if (!raw) return null;
     try {
       const b64 = raw.replace(/-/g, "+").replace(/_/g, "/");
       const bin = atob(b64 + "===".slice((b64.length + 3) % 4));
-      const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0));
-      return JSON.parse(new TextDecoder().decode(bytes));
+      return JSON.parse(new TextDecoder().decode(Uint8Array.from(bin, (c) => c.charCodeAt(0))));
     } catch (e) { return null; }
-  }
-  let data = decodePayload();
-  const demo = !data;
-  if (demo) {
-    data = DEMO;
-    // demo schedule: every weekday 10:00-19:00
-    const start = codeToDate(data.nd);
-    for (let i = 0; i < data.n; i++) {
-      const d = addDays(start, i);
-      if (d.getDay() === 0) continue;
-      const bits = "1".repeat(18);
-      data.d.push([dateToCode(d), 600, 18, data.s.map(() => bitsToHex(bits))]);
-    }
   }
   function bitsToHex(bits) {
     let out = "";
     for (let i = 0; i < bits.length; i += 4) out += parseInt(bits.slice(i, i + 4).padEnd(4, "0"), 2).toString(16);
     return out;
+  }
+
+  let data = decodePayload();
+  const demo = !data;
+  if (demo) {
+    data = {
+      v: 2, g: Math.floor(Date.now() / 1000), b: "Демо: студия маникюра", cur: "грн", mn: "мин", u: "",
+      st: 30, ld: 60, nd: todayCode(), nm: 9 * 60, n: 14, a: "#A8326B", rv: [4.9, "23 отзыва"],
+      wd: ["Пн","Вт","Ср","Чт","Пт","Сб","Вс"],
+      mo: ["января","февраля","марта","апреля","мая","июня","июля","августа","сентября","октября","ноября","декабря"],
+      s: [["💅","Маникюр классический",500,60,"Форма, кутикула, уход"],
+          ["✨","Маникюр + гель-лак",800,90,"Покрытие держится 3 недели"],
+          ["🧴","Снятие покрытия",200,30,""]],
+      d: [], fw: [], tx: {}
+    };
+    const start = codeToDate(data.nd);
+    for (let i = 0; i < data.n; i++) {
+      const d = addDays(start, i);
+      if (d.getDay() === 0) continue;
+      if (i === 3) { data.fw.push(dateToCode(d)); continue; }
+      data.d.push([dateToCode(d), 600, 18, data.s.map(() => bitsToHex("1".repeat(18)))]);
+    }
   }
 
   const TX = Object.assign({
@@ -336,10 +302,14 @@
     contacts: "Ваши контакты",
     name: "Имя",
     phone: "Телефон",
+    wish: "Пожелания мастеру",
     button: "Записаться на {time}",
     choose: "Выберите время",
     morning: "Утро", afternoon: "День", evening: "Вечер",
-    busy: "На ближайшие дни это время занято. Выберите другую услугу или напишите мастеру в чат.",
+    full: "На {date} всё занято. Хотите, напишем, когда освободится время?",
+    waitlist: "🔔 Сообщить, если освободится",
+    legend: "Пунктиром отмечены занятые дни: нажмите, чтобы встать в лист ожидания",
+    busy: "На ближайшие дни всё занято. Выберите другую услугу или напишите мастеру в чат.",
     stale: "Расписание могло измениться. Чтобы обновить его, закройте окно и снова нажмите «Записаться».",
     bad_phone: "Проверьте номер: в нём должно быть не меньше 9 цифр.",
     demo: "Это пример. Настоящее расписание откроется, если нажать «Записаться» в боте."
@@ -353,12 +323,14 @@
   function fmtDate(d) { return weekday(d) + ", " + d.getDate() + " " + data.mo[d.getMonth()]; }
   function hhmm(m) { return String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0"); }
   function money(p) { return p + (data.cur ? " " + data.cur : ""); }
+  const discount = data.dc ? data.dc[0] : 0;
+  function finalPrice(p) { return discount ? Math.round(p * (100 - discount) / 100) : p; }
 
   const today = codeToDate(data.nd);
   const dayIndex = {};
-  data.d.forEach((row) => { dayIndex[row[0]] = row; });
+  (data.d || []).forEach((row) => { dayIndex[row[0]] = row; });
+  const fullDays = new Set(data.fw || []);
 
-  // "now" in the business's local time, in minutes from the start of data.nd
   function nowMinutes() {
     const elapsed = Math.max(0, Math.floor((Date.now() / 1000 - data.g) / 60));
     return data.nm + elapsed + (data.ld || 0);
@@ -379,6 +351,10 @@
     }
     return out;
   }
+  // Working day with no free time for this service (can join the waitlist)
+  function isFull(serviceIdx, code) {
+    return fullDays.has(code) || (dayIndex[code] && freeSlots(serviceIdx, code).length === 0);
+  }
 
   // ---------- Theme ----------
   function hexToRgb(h) {
@@ -396,7 +372,6 @@
     root.setProperty("--accent-soft", `rgba(${r},${g},${b},.13)`);
     root.setProperty("--accent-line", `rgba(${r},${g},${b},.38)`);
     root.setProperty("--on-accent", lum > 0.62 ? "#1f1a1e" : "#ffffff");
-    // On a dark Telegram theme, lighten the accent for text so it stays readable
     const bg = hexToRgb((tg && tg.themeParams && tg.themeParams.bg_color) || "") ||
       (getComputedStyle(document.body).backgroundColor.match(/\d+/g) || [255, 255, 255]).slice(0, 3).map(Number);
     const bgLum = (0.2126 * bg[0] + 0.7152 * bg[1] + 0.0722 * bg[2]) / 255;
@@ -407,10 +382,10 @@
   const accent = applyAccent(data.a);
 
   // ---------- State ----------
-  const state = { s: null, d: null, m: null };
-  const haptic = (kind) => { try { tg && tg.HapticFeedback && tg.HapticFeedback.selectionChanged(); } catch (e) {} };
+  const state = { s: null, d: null, m: null, wait: null };
+  const haptic = () => { try { tg && tg.HapticFeedback && tg.HapticFeedback.selectionChanged(); } catch (e) {} };
 
-  // ---------- Render ----------
+  // ---------- Static texts ----------
   $("biz").textContent = data.b || "";
   $("title").textContent = TX.title;
   $("hService").textContent = TX.service;
@@ -419,12 +394,21 @@
   $("hContacts").textContent = TX.contacts;
   $("lName").textContent = TX.name;
   $("lPhone").textContent = TX.phone;
+  $("lWish").textContent = TX.wish;
+  $("waitBtn").textContent = TX.waitlist;
   if (data.u) $("name").value = data.u;
+  if (data.ph) $("phone").value = data.ph;
+  if (data.rv) {
+    $("ratingValue").textContent = String(data.rv[0]).replace(".", ",");
+    $("ratingCount").textContent = data.rv[1];
+    $("rating").style.display = "flex";
+  }
 
   const ageMin = (Date.now() / 1000 - data.g) / 60;
   if (demo) { $("banner").textContent = TX.demo; $("banner").hidden = false; }
   else if (ageMin > 180) { $("banner").textContent = TX.stale; $("banner").hidden = false; }
 
+  // ---------- Render ----------
   function renderServices() {
     const box = $("services");
     box.innerHTML = "";
@@ -433,11 +417,15 @@
       b.className = "svc";
       b.type = "button";
       b.setAttribute("aria-pressed", String(state.s === i));
-      b.innerHTML = `<span class="svc-ico"></span><span class="svc-body"><span class="svc-name"></span><br><span class="svc-dur"></span></span><span class="svc-price"></span>`;
+      b.innerHTML = `<span class="svc-ico"></span><span class="svc-body"><span class="svc-name"></span><span class="svc-desc"></span></span><span class="svc-price"></span>`;
       b.querySelector(".svc-ico").textContent = svc[0] || "•";
       b.querySelector(".svc-name").textContent = svc[1];
-      b.querySelector(".svc-dur").textContent = svc[3] + " " + (data.mn || "мин");
-      b.querySelector(".svc-price").textContent = money(svc[2]);
+      b.querySelector(".svc-desc").textContent = svc[3] + " " + (data.mn || "мин") + (svc[4] ? ", " + svc[4] : "");
+      const price = b.querySelector(".svc-price");
+      if (discount) {
+        const s = document.createElement("s"); s.textContent = money(svc[2]); price.appendChild(s);
+      }
+      const p = document.createElement("b"); p.textContent = money(finalPrice(svc[2])); price.appendChild(p);
       b.addEventListener("click", () => selectService(i));
       box.appendChild(b);
     });
@@ -446,29 +434,34 @@
   function renderDays() {
     const box = $("days");
     box.innerHTML = "";
-    let firstFree = null;
+    let anyFree = false, anyFull = false;
     for (let i = 0; i < data.n; i++) {
       const d = addDays(today, i);
       const code = dateToCode(d);
       const free = state.s !== null && freeSlots(state.s, code).length > 0;
-      if (free && firstFree === null) firstFree = code;
+      const full = state.s !== null && !free && isFull(state.s, code);
+      anyFree = anyFree || free; anyFull = anyFull || full;
       const b = document.createElement("button");
-      b.className = "day";
+      b.className = "day" + (full ? " full" : "");
       b.type = "button";
-      b.disabled = !free;
-      b.setAttribute("aria-pressed", String(state.d === code));
-      b.setAttribute("aria-label", fmtDate(d));
+      b.disabled = !free && !full;
+      b.setAttribute("aria-pressed", String(state.d === code || state.wait === code));
+      b.setAttribute("aria-label", fmtDate(d) + (full ? ", занято" : ""));
       const showMonth = i === 0 || d.getDate() === 1;
       b.innerHTML = `<span class="day-wd"></span><span class="day-num"></span><span class="day-mo"></span>`;
       b.querySelector(".day-wd").textContent = weekday(d);
       b.querySelector(".day-num").textContent = d.getDate();
       b.querySelector(".day-mo").textContent = showMonth ? data.mo[d.getMonth()].slice(0, 3) : "";
-      b.addEventListener("click", () => selectDay(code));
+      b.addEventListener("click", () => (free ? selectDay(code) : selectFull(code)));
       box.appendChild(b);
     }
+    $("legend").textContent = TX.legend;
+    $("legend").hidden = !(anyFull && state.s !== null);
     const note = $("dayNote");
-    if (state.s !== null && firstFree === null) { note.textContent = TX.busy; note.hidden = false; }
+    if (state.s !== null && !anyFree) { note.textContent = TX.busy; note.hidden = false; }
     else note.hidden = true;
+    $("wait").hidden = !state.wait;
+    if (state.wait) $("waitText").textContent = TX.full.replace("{date}", fmtDate(codeToDate(state.wait)));
   }
 
   function renderTimes() {
@@ -500,11 +493,20 @@
 
   function setTicket() {
     const svc = state.s !== null ? data.s[state.s] : null;
-    const tkS = $("tkService"), tkM = $("tkMeta"), tkD = $("tkDate"), tkT = $("tkTime");
+    const tkS = $("tkService"), tkM = $("tkMeta"), tkD = $("tkDate"), tkT = $("tkTime"), gift = $("tkGift");
     if (svc) {
       tkS.textContent = (svc[0] ? svc[0] + " " : "") + svc[1];
-      tkM.textContent = money(svc[2]) + ", " + svc[3] + " " + (data.mn || "мин");
+      tkM.innerHTML = "";
+      if (discount) {
+        const s = document.createElement("s"); s.textContent = money(svc[2]);
+        const f = document.createElement("span"); f.className = "final"; f.textContent = " " + money(finalPrice(svc[2]));
+        tkM.appendChild(s); tkM.appendChild(f);
+      } else {
+        tkM.appendChild(document.createTextNode(money(svc[2])));
+      }
+      tkM.appendChild(document.createTextNode(", " + svc[3] + " " + (data.mn || "мин")));
     }
+    if (discount) { gift.textContent = "🎁 −" + discount + "%: " + data.dc[1]; gift.hidden = false; }
     if (state.d) {
       const d = codeToDate(state.d);
       const diff = Math.round((d - today) / 86400000);
@@ -518,21 +520,18 @@
     tkT.textContent = state.m !== null ? hhmm(state.m) : "--:--";
   }
   function pop(el) { el.classList.remove("pop"); void el.offsetWidth; el.classList.add("pop"); }
-
   function setStep(id, unlocked, done) {
     const el = $(id);
     el.classList.toggle("locked", !unlocked);
     el.classList.toggle("done", !!done);
   }
-  function reveal(id) {
-    const el = $(id);
-    setTimeout(() => el.scrollIntoView({ behavior: "smooth", block: "start" }), 60);
-  }
+  function reveal(id) { setTimeout(() => $(id).scrollIntoView({ behavior: "smooth", block: "start" }), 60); }
 
   // ---------- Actions ----------
   function selectService(i) {
     haptic();
     state.s = i;
+    state.wait = null;
     if (state.d && !freeSlots(i, state.d).length) state.d = null;
     if (state.m !== null && (!state.d || !freeSlots(i, state.d).includes(state.m))) state.m = null;
     renderServices(); renderDays(); renderTimes();
@@ -540,21 +539,30 @@
     setStep("stepService", true, true);
     setStep("stepDay", true, !!state.d);
     setStep("stepTime", !!state.d, state.m !== null);
-    setStep("stepContacts", state.m !== null, false);
     updateButton();
     if (!state.d) reveal("stepDay");
   }
   function selectDay(code) {
     haptic();
     state.d = code;
+    state.wait = null;
     if (state.m !== null && !freeSlots(state.s, code).includes(state.m)) state.m = null;
     renderDays(); renderTimes();
     setTicket(); pop($("tkDate"));
     setStep("stepDay", true, true);
     setStep("stepTime", true, state.m !== null);
-    setStep("stepContacts", state.m !== null, false);
     updateButton();
     reveal("stepTime");
+  }
+  function selectFull(code) {
+    haptic();
+    state.wait = code;
+    state.d = null;
+    state.m = null;
+    renderDays(); renderTimes(); setTicket();
+    setStep("stepDay", true, false);
+    setStep("stepTime", false, false);
+    updateButton();
   }
   function selectTime(m) {
     haptic();
@@ -562,7 +570,6 @@
     renderTimes();
     setTicket(); pop($("tkTime"));
     setStep("stepTime", true, true);
-    setStep("stepContacts", true, false);
     updateButton();
     reveal("stepContacts");
   }
@@ -572,41 +579,40 @@
     return state.s !== null && state.d && state.m !== null
       && $("name").value.trim().length > 0 && digits($("phone").value) >= 9;
   }
-  function buttonText() {
-    return state.m !== null ? TX.button.replace("{time}", hhmm(state.m)) : TX.choose;
-  }
+  function buttonText() { return state.m !== null ? TX.button.replace("{time}", hhmm(state.m)) : TX.choose; }
   function updateButton() {
     const ok = ready();
     setStep("stepContacts", state.m !== null, ok);
+    const visible = state.s !== null && !state.wait;
     if (inTelegram) {
       tg.MainButton.setParams({
-        text: buttonText(),
-        color: accent.hex,
-        text_color: accent.dark ? "#1f1a1e" : "#ffffff",
-        is_visible: state.s !== null,
-        is_active: ok,
+        text: buttonText(), color: accent.hex, text_color: accent.dark ? "#1f1a1e" : "#ffffff",
+        is_visible: visible, is_active: ok,
       });
     } else {
       const b = $("fallbackBtn");
-      b.hidden = state.s === null;
+      b.hidden = !visible;
       b.disabled = !ok;
       b.textContent = buttonText();
     }
   }
 
+  function send(payload) {
+    const json = JSON.stringify(payload);
+    if (inTelegram) {
+      try { tg.HapticFeedback.notificationOccurred("success"); } catch (e) {}
+      tg.sendData(json);
+    } else {
+      $("banner").textContent = demo ? TX.demo : "Данные для бота: " + json;
+      $("banner").hidden = false;
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  }
   function submit() {
     const phone = $("phone").value.trim();
     if (digits(phone) < 9) { $("error").textContent = TX.bad_phone; return; }
     if (!ready()) return;
-    const payload = JSON.stringify({ s: state.s, d: state.d, m: state.m, n: $("name").value.trim(), p: phone });
-    if (inTelegram) {
-      try { tg.HapticFeedback.notificationOccurred("success"); } catch (e) {}
-      tg.sendData(payload);
-    } else {
-      $("banner").textContent = demo ? TX.demo : "Данные для бота: " + payload;
-      $("banner").hidden = false;
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    }
+    send({ s: state.s, d: state.d, m: state.m, n: $("name").value.trim(), p: phone, c: $("wish").value.trim() });
   }
 
   $("name").addEventListener("input", updateButton);
@@ -615,6 +621,7 @@
     const v = $("phone").value.trim();
     $("error").textContent = v && digits(v) < 9 ? TX.bad_phone : "";
   });
+  $("waitBtn").addEventListener("click", () => send({ w: 1, s: state.s, d: state.wait }));
   $("fallbackBtn").addEventListener("click", submit);
 
   if (inTelegram) {
@@ -626,9 +633,8 @@
 
   renderServices();
   renderDays();
+  setTicket();
   updateButton();
-
-  // A single service: choose it right away
   if (data.s.length === 1) selectService(0);
 })();
 </script>
