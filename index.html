@@ -236,6 +236,15 @@
   .lg.free { background: var(--bg); box-shadow: inset 0 0 0 1px var(--sep); }
   .lg.full { box-shadow: inset 0 0 0 1.5px var(--accent-line); }
   .lg.off { background: var(--sep); }
+  /* Доп. окошко «время обсудим»: пунктирная рамка и 💬 вместо точек */
+  .cell.ask { background: var(--bg); outline: 1.5px dashed var(--accent-line); outline-offset: -2px; }
+  .cell.ask .dots { height: auto; }
+  .cell.ask .dots b { font-size: 10px; line-height: 1; font-weight: 400; }
+  .cell.ask[aria-pressed="true"] { background: var(--sel-bg); outline-color: transparent; }
+  .lg.ask { background: var(--bg); outline: 1.5px dashed var(--accent-line); outline-offset: -1.5px; }
+  .time.ask-time { grid-column: 1 / -1; height: 60px; }
+  .time.ask-time b { font-family: inherit; font-size: 16px; }
+  .ask-note { margin: 10px 2px 0; font-size: 13px; line-height: 1.4; color: var(--hint); }
 
   .wait { margin-top: 12px; padding: 14px; border-radius: var(--radius); background: var(--section); }
   .wait p { margin: 0 0 10px; }
@@ -976,6 +985,9 @@
       len_hint: "Цифра показывает длину ногтя: чем больше число, тем длиннее ногти. Не уверены? Выберите примерно, на месте подскажут.",
       a_busy: "занято", a_free: "свободно", prev: "Предыдущий месяц", next: "Следующий месяц",
       sent: "Данные для бота",
+      ask_label: "Дополнительное окошко", ask_time: "Время обсудим", ask_small: "в личных сообщениях",
+      ask_note: "Оставьте заявку, и мастер напишет вам, чтобы договориться о времени.",
+      ask_button: "Отправить заявку", legend_ask: "время обсудим", a_ask: "время обсудим в личке",
     },
     uk: {
       title: "Онлайн-запис",
@@ -1015,6 +1027,9 @@
       len_hint: "Цифра показує довжину нігтя: що більше число, то довші нігті. Не впевнені? Оберіть приблизно, на місці підкажуть.",
       a_busy: "зайнято", a_free: "вільно", prev: "Попередній місяць", next: "Наступний місяць",
       sent: "Дані для бота",
+      ask_label: "Додаткове віконце", ask_time: "Час обговоримо", ask_small: "в особистих",
+      ask_note: "Залиште заявку, і майстер напише вам, щоб домовитися про час.",
+      ask_button: "Надіслати заявку", legend_ask: "час обговоримо", a_ask: "час обговоримо в особистих",
     },
   };
   const monthsGen = (data.mo && data.mo[0]) || "";
@@ -1053,6 +1068,9 @@
   const dayIndex = {};
   (data.d || []).forEach((row) => { dayIndex[row[0]] = row; });
   const fullDays = new Set(data.fw || []);
+  // Доп. окошко «время обсудим»: в этот день клиентка не выбирает время, а оставляет заявку (m = -1)
+  const askDays = new Set(data.aw || []);
+  const ASK = -1;
 
   function nowMinutes() {
     const elapsed = Math.max(0, Math.floor((Date.now() / 1000 - data.g) / 60));
@@ -1079,10 +1097,12 @@
   function dayStatus(serviceIdx, code, d) {
     if (d < today || d > lastDay) return "out";
     const working = !!dayIndex[code] || fullDays.has(code);
-    if (!working) return "off";
+    if (!working) return askDays.has(code) ? "ask" : "off";
     if (serviceIdx === null) return "free";
-    return freeSlots(serviceIdx, code).length ? "free" : "full";
+    if (freeSlots(serviceIdx, code).length) return "free";
+    return askDays.has(code) ? "ask" : "full";
   }
+  function canPick(serviceIdx, code) { return freeSlots(serviceIdx, code).length > 0 || askDays.has(code); }
   function relDay(d) {
     const diff = Math.round((d - today) / 86400000);
     return diff === 0 ? TX.today : diff === 1 ? TX.tomorrow : "";
@@ -1400,7 +1420,8 @@
   $("prevMonth").setAttribute("aria-label", TX.prev);
   $("nextMonth").setAttribute("aria-label", TX.next);
   // Тексты кладём через textContent, а не innerHTML: так подделанная ссылка не вставит на страницу чужой код
-  [["free", TX.legend_free], ["full", TX.legend_full], ["off", TX.legend_off]].forEach(([cls, label]) => {
+  [["free", TX.legend_free], ["full", TX.legend_full], ["ask", askDays.size ? TX.legend_ask : ""],
+   ["off", TX.legend_off]].filter(([, label]) => label).forEach(([cls, label]) => {
     const item = document.createElement("span");
     const mark = document.createElement("i");
     mark.className = "lg " + cls;
@@ -1581,15 +1602,16 @@
       b.disabled = status === "off" || status === "out";
       b.setAttribute("aria-pressed", String(state.d === code || state.wait === code));
       const count = state.s !== null && status === "free" ? freeSlots(state.s, code).length : 0;
-      b.setAttribute("aria-label", fmtDate(d) + (status === "full" ? ", " + TX.a_busy : count ? ", " + TX.a_free + ": " + count : ""));
+      b.setAttribute("aria-label", fmtDate(d) + (status === "full" ? ", " + TX.a_busy : status === "ask" ? ", " + TX.a_ask
+        : count ? ", " + TX.a_free + ": " + count : ""));
       const dots = status === "full" ? 1 : count >= 6 ? 3 : count >= 3 ? 2 : count >= 1 ? 1 : 0;
-      b.innerHTML = `<span class="cell-num">${day}</span><span class="dots">${"<i></i>".repeat(dots)}</span>`;
-      if (status === "free") b.addEventListener("click", () => selectDay(code));
+      b.innerHTML = `<span class="cell-num">${day}</span><span class="dots">${status === "ask" ? "<b>💬</b>" : "<i></i>".repeat(dots)}</span>`;
+      if (status === "free" || status === "ask") b.addEventListener("click", () => selectDay(code));
       if (status === "full") b.addEventListener("click", () => selectFull(code));
       grid.appendChild(b);
     }
     const note = $("dayNote");
-    if (state.s !== null && !firstFree(state.s)) { note.textContent = TX.busy; note.hidden = false; }
+    if (state.s !== null && !firstFree(state.s) && !askDays.size) { note.textContent = TX.busy; note.hidden = false; }
     else note.hidden = true;
     $("wait").hidden = !state.wait;
     if (state.wait) $("waitText").textContent = TX.full.replace("{date}", fmtDate(codeToDate(state.wait)));
@@ -1624,6 +1646,25 @@
       });
       box.appendChild(g);
     });
+    if (askDays.has(state.d)) {
+      // доп. окошко: вместо времени одна большая кнопка «Час обговоримо»
+      const g = document.createElement("div");
+      g.className = "tgroup";
+      g.innerHTML = `<div class="tgroup-label"></div><div class="times"></div><p class="ask-note"></p>`;
+      g.querySelector(".tgroup-label").textContent = TX.ask_label;
+      const b = document.createElement("button");
+      b.className = "time ask-time";
+      b.type = "button";
+      const tm = document.createElement("b"), sm = document.createElement("small");
+      tm.textContent = "💬 " + TX.ask_time;
+      sm.textContent = TX.ask_small;
+      b.appendChild(tm); b.appendChild(sm);
+      b.setAttribute("aria-pressed", String(state.m === ASK));
+      b.addEventListener("click", () => selectTime(ASK));
+      g.querySelector(".times").appendChild(b);
+      g.querySelector(".ask-note").textContent = TX.ask_note;
+      box.appendChild(g);
+    }
   }
 
   function emptyLabel(el, text) {
@@ -1660,8 +1701,9 @@
       if (rel) { const sm = document.createElement("small"); sm.textContent = rel; tkD.appendChild(sm); }
       tkD.appendChild(document.createTextNode(fmtDate(d)));
     } else emptyLabel(tkD, TX.no_date);
-    $("tkTime").textContent = state.m !== null ? hhmm(state.m) : "--:--";
-    $("tkUntil").textContent = state.m !== null && svc ? TX.until.replace("{time}", hhmm(state.m + svc[3])) : "";
+    $("tkTime").textContent = state.m === ASK ? "💬" : state.m !== null ? hhmm(state.m) : "--:--";
+    $("tkUntil").textContent = state.m === ASK ? TX.ask_time
+      : state.m !== null && svc ? TX.until.replace("{time}", hhmm(state.m + svc[3])) : "";
   }
   function pop(el) { el.classList.remove("pop"); void el.offsetWidth; el.classList.add("pop"); }
   function cheer() {
@@ -1688,8 +1730,9 @@
     state.wait = null;
     if (state.x !== EXTRA_NONE && state.x !== EXTRA_LATER && !extrasFor(i).includes(state.x)) state.x = EXTRA_NONE;
     if (state.x === EXTRA_LATER && !extrasFor(i).length) state.x = EXTRA_NONE;
-    if (state.d && !freeSlots(i, state.d).length) state.d = null;
-    if (state.m !== null && (!state.d || !freeSlots(i, state.d).includes(state.m))) state.m = null;
+    if (state.d && !canPick(i, state.d)) state.d = null;
+    if (state.m !== null && !(state.m === ASK && state.d && askDays.has(state.d))
+        && (!state.d || !freeSlots(i, state.d).includes(state.m))) state.m = null;
     const nf = firstFree(i);
     if (!state.d && nf) state.month = monthOf(nf[0]);
     renderServices(); renderExtras(); renderNearest(); renderCalendar(); renderTimes();
@@ -1715,7 +1758,10 @@
     state.d = code;
     state.wait = null;
     state.month = monthOf(code);
-    if (state.m !== null && !freeSlots(state.s, code).includes(state.m)) state.m = null;
+    if (state.m !== null && !(state.m === ASK && askDays.has(code)) && !freeSlots(state.s, code).includes(state.m)) state.m = null;
+    if (state.m === ASK && !askDays.has(code)) state.m = null;
+    // в день, где есть только доп. окошко, выбирать время не нужно: сразу отмечаем «Час обговоримо»
+    if (askDays.has(code) && !freeSlots(state.s, code).length) state.m = ASK;
     renderNearest(); renderCalendar(); renderTimes();
     setTicket(); pop($("tkDate"));
     setStep("stepDay", true, true);
@@ -1751,7 +1797,10 @@
   function ready() {
     return state.s !== null && state.d && state.m !== null && $("name").value.trim().length > 0 && phoneOk();
   }
-  function buttonText() { return state.m !== null ? TX.button.replace("{time}", hhmm(state.m)) : TX.choose; }
+  function buttonText() {
+    if (state.m === ASK) return TX.ask_button;
+    return state.m !== null ? TX.button.replace("{time}", hhmm(state.m)) : TX.choose;
+  }
   function updateButton() {
     const ok = ready();
     setStep("stepContacts", state.m !== null, ok);
