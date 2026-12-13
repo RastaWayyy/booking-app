@@ -1,13 +1,12 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="uk">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
-<title>Онлайн-запись</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Онлайн-запис</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600&family=Unbounded:wght@500;700&display=swap" rel="stylesheet">
 <style>
   :root {
     --bg: var(--tg-theme-bg-color, #ffffff);
@@ -18,266 +17,785 @@
     --accent: #A8326B;
     --accent-soft: rgba(168, 50, 107, .12);
     --accent-line: rgba(168, 50, 107, .35);
-    --on-accent: #ffffff;
     --accent-text: #A8326B;
+    --on-accent: #ffffff;
+    --sel-bg: var(--accent);
+    --sel-text: var(--on-accent);
+    --skin: #F2CDB7;
+    --radius: 16px;
     --num: "Unbounded", "Onest", system-ui, sans-serif;
+    --display: var(--num);
     --ui: "Onest", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  [hidden] { display: none !important; }
   html, body { margin: 0; background: var(--bg); color: var(--text); }
-  body {
-    font-family: var(--ui);
-    font-size: 16px;
-    line-height: 1.4;
-    padding: 20px 16px calc(96px + env(safe-area-inset-bottom));
-    max-width: 520px;
-    margin: 0 auto;
-  }
+  body { font-family: var(--ui); font-size: 16px; line-height: 1.4; min-height: 100vh; }
   button { font: inherit; color: inherit; }
   :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-  /* ---------- Header ---------- */
-  .biz { margin: 0 0 2px; color: var(--hint); font-size: 15px; }
-  h1 {
-    margin: 0 0 18px;
-    font-family: var(--num);
-    font-weight: 700;
-    font-size: 26px;
-    line-height: 1.15;
-    letter-spacing: -0.01em;
+  .app {
+    position: relative; z-index: 1;
+    max-width: 520px; margin: 0 auto;
+    padding: 22px 16px calc(100px + env(safe-area-inset-bottom));
   }
 
+  /* ---------- Header ---------- */
+  .top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 2px; }
+  .biz { margin: 0; color: var(--hint); font-size: 15px; }
+  .rating { display: none; align-items: baseline; gap: 6px; flex: none; font-size: 13px; color: var(--hint); }
+  .rating b { font-family: var(--num); font-weight: 600; font-size: 14px; color: var(--text); }
+  .rating b::before { content: "★ "; color: #f2b01e; }
+  h1 { margin: 0 0 22px; font-family: var(--display); font-weight: 700; font-size: 26px; line-height: 1.15; letter-spacing: -0.01em; }
+
+  .banner { background: var(--section); border-radius: 14px; padding: 12px 14px; font-size: 14px; margin-bottom: 18px; }
+
   /* ---------- Ticket ---------- */
-  .ticket {
-    position: relative;
-    background: var(--accent-soft);
-    border-radius: 20px;
-    margin-bottom: 26px;
-    overflow: hidden;
-  }
+  .ticket { position: relative; background: linear-gradient(var(--accent-soft), var(--accent-soft)), var(--bg); border-radius: 20px; margin-bottom: 30px; }
   .ticket-top { padding: 16px 18px 14px; }
   .ticket-service { font-weight: 600; font-size: 17px; min-height: 24px; }
   .ticket-meta { color: var(--hint); font-size: 14px; margin-top: 2px; min-height: 20px; }
-  .ticket-cut {
-    position: relative;
-    height: 0;
-    border-top: 2px dashed var(--accent-line);
-    margin: 0 18px;
+  .ticket-meta .final { color: var(--text); font-weight: 600; }
+  .gift {
+    display: inline-block; margin-top: 8px; padding: 3px 10px; border-radius: 999px;
+    background: var(--accent); color: var(--on-accent); font-size: 13px; font-weight: 500;
   }
+  .ticket-cut { position: relative; height: 0; border-top: 2px dashed var(--accent-line); margin: 0 18px; }
   .ticket-cut::before, .ticket-cut::after {
-    content: "";
-    position: absolute;
-    top: -12px;
-    width: 22px; height: 22px;
-    border-radius: 50%;
-    background: var(--bg);
+    content: ""; position: absolute; top: -12px; width: 22px; height: 22px; border-radius: 50%; background: var(--bg);
   }
   .ticket-cut::before { left: -30px; }
   .ticket-cut::after { right: -30px; }
-  .ticket-bottom {
-    display: flex;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: 12px;
-    padding: 14px 18px 16px;
-  }
+  .ticket-bottom { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; padding: 14px 18px 16px; }
   .ticket-date { font-size: 15px; }
   .ticket-date small { display: block; color: var(--hint); font-size: 13px; }
-  .ticket-time {
-    font-family: var(--num);
-    font-weight: 700;
-    font-size: 34px;
-    line-height: 1;
-    color: var(--accent-text);
-    letter-spacing: -0.02em;
+  .ticket-time { text-align: right; }
+  .ticket-time b {
+    display: block; font-family: var(--num); font-weight: 700; font-size: 34px; line-height: 1;
+    color: var(--accent-text); letter-spacing: -0.02em;
   }
+  .ticket-time small { display: block; color: var(--hint); font-size: 13px; margin-top: 4px; min-height: 18px; }
   .empty { color: var(--hint); font-weight: 400; }
-  .pop { animation: pop .28s ease-out; }
+  .pop { animation: pop .3s ease-out; }
   @keyframes pop { from { opacity: .2; transform: translateY(4px); } to { opacity: 1; transform: none; } }
 
-  /* ---------- Steps ---------- */
-  .step { margin-bottom: 26px; transition: opacity .25s ease; }
-  .step.locked { opacity: .35; pointer-events: none; }
-  .step h2 {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    margin: 0 0 12px;
-    font-size: 18px;
-    font-weight: 600;
+  /* Mascot sitting on the ticket */
+  .mascot {
+    display: none; position: absolute; right: 16px; top: -32px; width: 66px; height: 66px; z-index: 2;
+    pointer-events: none; transform-origin: 50% 90%;
   }
-  .step-n {
-    flex: none;
-    width: 26px; height: 26px;
-    border-radius: 50%;
-    display: grid; place-items: center;
-    font-family: var(--num);
-    font-size: 12px;
-    font-weight: 500;
-    border: 1.5px solid var(--accent-line);
-    color: var(--accent-text);
-  }
-  .step.done .step-n { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
-  .note { color: var(--hint); font-size: 14px; margin: -4px 0 12px; }
+  .mascot svg { display: block; width: 100%; height: 100%; overflow: visible; }
+  [data-mascot] .mascot { display: block; }
+  [data-mascot] .ticket-service { padding-right: 70px; }
+  .mascot.happy { animation: wiggle .7s ease-in-out; }
+  @keyframes wiggle { 0%,100% { transform: rotate(0); } 25% { transform: rotate(-9deg); } 60% { transform: rotate(7deg); } }
+  .mascot .tail { transform-origin: 47px 58px; animation: tail 1.7s ease-in-out infinite alternate; }
+  @keyframes tail { from { transform: rotate(-10deg); } to { transform: rotate(16deg); } }
+  .mascot .lid { transform-origin: 32px 37px; }
+  .mascot.happy .lid { animation: lid .8s ease-in-out; }
+  @keyframes lid { 0%,100% { transform: rotate(0); } 45% { transform: translateY(-4px) scale(1.04); } }
+  .mascot .sway { transform-origin: 62px 62px; animation: sway-branch 3.6s ease-in-out infinite alternate; }
+  @keyframes sway-branch { from { transform: rotate(-4deg); } to { transform: rotate(3deg); } }
+  .mascot .tw { transform-box: fill-box; transform-origin: center; animation: tw 2.6s ease-in-out infinite; }
+  @keyframes tw { 0%,100% { transform: scale(.55) rotate(0); opacity: .55; } 50% { transform: scale(1) rotate(45deg); opacity: 1; } }
 
-  /* Services: grouped list */
-  .list { background: var(--section); border-radius: 16px; overflow: hidden; }
-  .svc {
-    display: flex; align-items: center; gap: 12px;
-    width: 100%;
-    padding: 12px 14px;
-    border: 0; background: transparent; text-align: left; cursor: pointer;
-    position: relative;
-    transition: background .15s ease;
-  }
-  .svc + .svc::before {
-    content: ""; position: absolute; top: 0; left: 66px; right: 0;
-    border-top: 1px solid var(--sep);
-  }
-  .svc-ico {
-    flex: none;
-    width: 40px; height: 40px; border-radius: 50%;
+  /* ---------- Steps ---------- */
+  .step { margin-bottom: 30px; transition: opacity .25s ease; }
+  .step.locked { opacity: .35; pointer-events: none; }
+  .step h2 { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; font-size: 18px; font-weight: 600; }
+  .step-n {
+    flex: none; width: 28px; height: 28px; border-radius: 50%;
     display: grid; place-items: center;
-    font-size: 20px;
-    background: var(--accent-soft);
-    transition: background .15s ease;
+    font-family: var(--num); font-size: 12px; font-weight: 600;
+    border: 1.5px solid var(--accent-line); color: var(--accent-text);
+  }
+  .step-n svg { display: none; width: 16px; height: 16px; }
+  .step.done .step-n { background: var(--sel-bg); border-color: transparent; color: var(--sel-text); }
+  [data-stepicon] .step.done .step-n { font-size: 0; }
+  [data-stepicon] .step.done .step-n svg { display: block; }
+  .note { color: var(--hint); font-size: 14px; margin: 10px 0 0; }
+
+  .hint {
+    margin: 0 0 6px; padding: 10px 14px; border-radius: 14px;
+    background: linear-gradient(var(--accent-soft), var(--accent-soft)), var(--section); font-size: 14px; line-height: 1.45;
+  }
+
+  /* Category header */
+  .cat-h { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 20px 4px 10px; }
+  .cat-h b { display: inline-flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 600; }
+  .cat-h small { display: inline-flex; align-items: center; gap: 5px; color: var(--hint); font-size: 13px; white-space: nowrap; }
+  .cat-h small svg { width: 14px; height: 14px; flex: none; }
+
+  /* Lengths as tiles with a drawn nail */
+  .lens { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+  .len {
+    position: relative; display: flex; flex-direction: column; align-items: center; gap: 1px;
+    padding: 9px 2px 10px; border: 1.5px solid transparent; border-radius: var(--radius);
+    background: var(--section); cursor: pointer; text-align: center;
+    transition: transform .18s ease, background .18s ease, border-color .18s ease, box-shadow .18s ease;
+  }
+  .len:active { transform: scale(.95); }
+  .len .nail { display: block; width: 30px; height: 63px; margin-bottom: 5px; overflow: visible; }
+  .len-num { font-family: var(--num); font-weight: 600; font-size: 15px; line-height: 1.15; white-space: nowrap; }
+  .len-price { font-size: 13px; color: var(--hint); white-space: nowrap; }
+  .len-price s { display: block; font-size: 11px; }
+  .len-dur { font-size: 11px; color: var(--hint); }
+  .len[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); transform: translateY(-2px); }
+  .len[aria-pressed="true"] .len-price { color: var(--text); font-weight: 600; }
+  .len[aria-pressed="true"] .nail { animation: nail-pop .45s cubic-bezier(.3, 1.6, .5, 1); }
+  @keyframes nail-pop { 0% { transform: scale(.8); } 100% { transform: scale(1); } }
+  .finger { fill: url(#gSkin); }
+  .gloss { stroke: #fff; stroke-opacity: .6; stroke-width: 2; stroke-linecap: round; fill: none; }
+  .n1 { stop-color: var(--nail-1, var(--a-nail-1, #F7C6D4)); }
+  .n2 { stop-color: var(--nail-2, var(--a-nail-2, #C0607E)); }
+  .c1 { stop-color: var(--claw-1, var(--a-claw-1, #6B3A4C)); }
+  .c2 { stop-color: var(--claw-2, var(--a-claw-2, #1E1216)); }
+  .s1 { stop-color: var(--skin); }
+  .s2 { stop-color: var(--skin); stop-opacity: 0; }
+
+  /* Services as a list (for services without lengths) */
+  .list { background: var(--section); border-radius: var(--radius); overflow: hidden; }
+  .svc {
+    display: flex; align-items: center; gap: 12px; width: 100%;
+    padding: 12px 14px; border: 0; background: transparent; text-align: left; cursor: pointer;
+    position: relative; transition: background .15s ease;
+  }
+  .svc + .svc::before { content: ""; position: absolute; top: 0; left: 66px; right: 0; border-top: 1px solid var(--sep); }
+  .svc-ico {
+    flex: none; width: 40px; height: 40px; border-radius: 50%; position: relative;
+    display: grid; place-items: center; font-size: 20px; background: var(--accent-soft); transition: background .15s ease;
   }
   .svc-body { flex: 1; min-width: 0; }
-  .svc-name { font-weight: 500; }
-  .svc-dur { color: var(--hint); font-size: 14px; }
-  .svc-price { font-family: var(--num); font-weight: 500; font-size: 15px; white-space: nowrap; }
+  .svc-name { font-weight: 500; display: block; }
+  .svc-desc { color: var(--hint); font-size: 14px; display: block; }
+  .svc-price { text-align: right; white-space: nowrap; }
+  .svc-price b { display: block; font-family: var(--num); font-weight: 600; font-size: 15px; }
+  .svc-price s { display: block; color: var(--hint); font-size: 12px; }
   .svc[aria-pressed="true"] { background: var(--accent-soft); }
   .svc[aria-pressed="true"] .svc-ico { background: var(--accent); }
 
-  /* Days: horizontal strip */
-  .days {
-    display: flex; gap: 8px;
-    overflow-x: auto;
-    scroll-snap-type: x proximity;
-    margin: 0 -16px; padding: 2px 16px 6px;
-    scrollbar-width: none;
-  }
-  .days::-webkit-scrollbar { display: none; }
-  .day {
-    flex: none;
-    scroll-snap-align: start;
-    width: 58px; padding: 9px 0 10px;
-    border-radius: 16px;
-    border: 1.5px solid var(--sep);
-    background: transparent;
-    display: flex; flex-direction: column; align-items: center; gap: 2px;
-    cursor: pointer;
+  /* Extras (design, French, etc.) */
+  .extras { margin-top: 22px; }
+  .extras-h { margin: 0 4px 10px; font-size: 16px; font-weight: 600; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip {
+    display: inline-flex; align-items: baseline; gap: 6px; padding: 9px 14px; border-radius: 999px;
+    border: 1.5px solid var(--sep); background: transparent; cursor: pointer; font-size: 14px;
     transition: background .15s ease, border-color .15s ease;
   }
-  .day-wd { font-size: 12px; color: var(--hint); }
-  .day-num { font-family: var(--num); font-weight: 500; font-size: 20px; line-height: 1.1; }
-  .day-mo { font-size: 11px; color: var(--hint); min-height: 14px; }
-  .day[disabled] { opacity: .32; cursor: default; }
-  .day[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
-  .day[aria-pressed="true"] .day-wd, .day[aria-pressed="true"] .day-mo { color: var(--on-accent); opacity: .85; }
+  .chip small { color: var(--hint); font-size: 12px; white-space: nowrap; }
+  .chip[aria-pressed="true"] { background: var(--sel-bg); border-color: transparent; color: var(--sel-text); }
+  .chip[aria-pressed="true"] small { color: inherit; opacity: .8; }
 
-  /* Times: grouped chips */
-  .tgroup + .tgroup { margin-top: 14px; }
+  /* Nearest slot */
+  .nearest {
+    display: flex; align-items: center; gap: 10px; width: 100%;
+    margin-bottom: 12px; padding: 12px 14px; border-radius: 14px;
+    border: 1.5px solid var(--accent-line); background: transparent; color: var(--text);
+    text-align: left; cursor: pointer;
+  }
+  .nearest span { flex: 1; }
+  .nearest small { display: block; color: var(--hint); font-size: 13px; }
+  .nearest b { font-weight: 600; }
+  .nearest i { font-style: normal; font-size: 20px; }
+
+  /* Month calendar */
+  .cal { background: var(--section); border-radius: var(--radius); padding: 12px 10px 10px; }
+  .cal-head { display: flex; align-items: center; justify-content: space-between; padding: 0 4px 10px; }
+  .cal-title { font-family: var(--display); font-weight: 600; font-size: 16px; text-transform: capitalize; }
+  .cal-nav { display: flex; gap: 6px; }
+  .cal-nav button {
+    width: 34px; height: 34px; border-radius: 50%; border: 0; background: var(--bg); cursor: pointer;
+    display: grid; place-items: center; font-size: 18px; line-height: 1;
+  }
+  .cal-nav button[disabled] { opacity: .3; cursor: default; }
+  .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+  .cal-wd { text-align: center; font-size: 12px; color: var(--hint); padding-bottom: 4px; }
+  .cell {
+    position: relative; aspect-ratio: 1 / 1.08; border: 0; border-radius: 12px; background: transparent;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+    cursor: pointer; padding: 0;
+    transition: background .15s ease, transform .15s ease;
+  }
+  .cell-num { font-family: var(--num); font-weight: 600; font-size: 15px; line-height: 1; }
+  .dots { display: flex; gap: 3px; height: 5px; }
+  .dots i { width: 5px; height: 5px; border-radius: 50%; background: var(--accent); }
+  .cell.free { background: var(--bg); }
+  .cell.full { background: transparent; box-shadow: inset 0 0 0 1.5px var(--accent-line); }
+  .cell.full .cell-num { color: var(--hint); }
+  .cell.full .dots i { background: transparent; box-shadow: inset 0 0 0 1px var(--hint); }
+  .cell.off, .cell.out { opacity: .32; cursor: default; }
+  .cell.blank { visibility: hidden; }
+  .cell.today .cell-num { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+  .cell[aria-pressed="true"] { background: var(--sel-bg); box-shadow: none; color: var(--sel-text); }
+  .cell[aria-pressed="true"] .cell-num { color: inherit; }
+  .cell[aria-pressed="true"] .dots i { background: currentColor; box-shadow: none; }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 10px; padding: 0 4px; font-size: 12px; color: var(--hint); }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .lg { width: 14px; height: 14px; border-radius: 4px; display: inline-block; }
+  .lg.free { background: var(--bg); box-shadow: inset 0 0 0 1px var(--sep); }
+  .lg.full { box-shadow: inset 0 0 0 1.5px var(--accent-line); }
+  .lg.off { background: var(--sep); }
+
+  .wait { margin-top: 12px; padding: 14px; border-radius: var(--radius); background: var(--section); }
+  .wait p { margin: 0 0 10px; }
+  .wait button {
+    width: 100%; height: 46px; border-radius: 12px; border: 1.5px solid var(--accent);
+    background: transparent; color: var(--accent-text); font-weight: 600; cursor: pointer;
+  }
+
+  /* Times */
+  .tgroup + .tgroup { margin-top: 16px; }
   .tgroup-label { font-size: 14px; color: var(--hint); margin-bottom: 8px; }
   .times { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
   .time {
-    height: 46px;
-    border-radius: 12px;
-    border: 1.5px solid var(--sep);
-    background: transparent;
-    font-family: var(--num); font-weight: 500; font-size: 15px;
-    cursor: pointer;
+    position: relative; height: 54px; border-radius: 12px; border: 1.5px solid var(--sep); background: transparent;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; cursor: pointer;
     transition: background .15s ease, border-color .15s ease;
   }
-  .time[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+  .time b { font-family: var(--num); font-weight: 600; font-size: 15px; line-height: 1.1; }
+  .time small { font-size: 11px; color: var(--hint); }
+  .time[aria-pressed="true"] { background: var(--sel-bg); border-color: transparent; color: var(--sel-text); }
+  .time[aria-pressed="true"] small { color: inherit; opacity: .8; }
 
   /* Contacts */
   .field { display: block; padding: 0 14px; position: relative; }
-  .field + .field::before {
-    content: ""; position: absolute; top: 0; left: 14px; right: 0;
-    border-top: 1px solid var(--sep);
-  }
+  .field + .field::before { content: ""; position: absolute; top: 0; left: 14px; right: 0; border-top: 1px solid var(--sep); }
   .field span { display: block; font-size: 13px; color: var(--hint); padding-top: 9px; }
-  .field input {
-    width: 100%;
-    border: 0; outline: 0; background: transparent;
-    font: inherit; font-size: 17px; color: var(--text);
-    padding: 2px 0 10px;
-  }
+  .field input { width: 100%; border: 0; outline: 0; background: transparent; font: inherit; font-size: 17px; color: var(--text); padding: 2px 0 10px; }
   .field input::placeholder { color: var(--hint); opacity: .6; }
+  .field:focus-within span { color: var(--accent-text); }
   .error { color: #d64545; font-size: 14px; margin-top: 8px; min-height: 20px; }
 
-  .banner {
-    background: var(--section);
-    border-radius: 14px;
-    padding: 12px 14px;
-    font-size: 14px;
-    margin-bottom: 18px;
-  }
-
-  /* Fallback button outside Telegram */
   .fallback-btn {
-    position: fixed; left: 16px; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom));
-    max-width: 488px; margin: 0 auto;
-    height: 52px; border: 0; border-radius: 14px;
-    background: var(--accent); color: var(--on-accent);
-    font-weight: 600; font-size: 16px; cursor: pointer;
+    position: fixed; left: 16px; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); z-index: 5;
+    max-width: 488px; margin: 0 auto; height: 52px; border: 0; border-radius: 14px;
+    background: var(--btn-bg, var(--accent)); color: var(--on-accent); font-weight: 600; font-size: 16px; cursor: pointer;
   }
   .fallback-btn[disabled] { opacity: .45; cursor: default; }
 
+  /* ---------- Little friend peeking over the chosen length, day and time ---------- */
+  [data-peek] .cell[aria-pressed="true"]::after,
+  [data-peek] .time[aria-pressed="true"]::after,
+  [data-peek] .len[aria-pressed="true"]::after,
+  [data-peek] .svc[aria-pressed="true"] .svc-ico::after {
+    content: ""; position: absolute; z-index: 2; pointer-events: none;
+    left: var(--peek-x); top: var(--peek-y); width: var(--peek-w); height: var(--peek-h);
+    background: var(--peek-img) center bottom / contain no-repeat;
+    transform: translateX(-50%);
+    animation: var(--peek-anim) .45s cubic-bezier(.3, 1.6, .5, 1) both;
+  }
+  [data-peek="bear"], [data-peek="cat"] { --peek-x: 50%; --peek-y: -17px; --peek-w: 34px; --peek-h: 23px; --peek-anim: peek-up; }
+  [data-peek="pearl"], [data-peek="flower"], [data-peek="star"], [data-peek="gem"] {
+    --peek-x: calc(100% - 6px); --peek-y: -9px; --peek-w: 19px; --peek-h: 19px; --peek-anim: peek-pop;
+  }
+  [data-peek] .svc[aria-pressed="true"] .svc-ico::after { --peek-y: -15px; --peek-w: 30px; --peek-h: 20px; }
+  @keyframes peek-up { from { transform: translate(-50%, 10px); opacity: 0; } to { transform: translate(-50%, 0); opacity: 1; } }
+  @keyframes peek-pop {
+    0% { transform: translate(-50%, 0) scale(0) rotate(-120deg); opacity: 0; }
+    70% { transform: translate(-50%, 0) scale(1.25) rotate(12deg); opacity: 1; }
+    100% { transform: translate(-50%, 0) scale(1) rotate(0); opacity: 1; }
+  }
+
+  /* ---------- Flying decorations ---------- */
+  .sky { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 0; }
+  .sky.front { z-index: 3; }
+
+  /* butterflies */
+  .bf { position: absolute; left: 0; top: 0; width: var(--size, 30px); animation: var(--path) var(--dur, 18s) linear var(--delay, 0s) infinite; }
+  .bf svg { display: block; width: 100%; height: auto; animation: bob 1.6s ease-in-out infinite alternate; }
+  .bf .wl, .bf .wr { animation: flap var(--flap, .32s) ease-in-out infinite alternate; transform-origin: 20px 16px; }
+  @keyframes flap { from { transform: scaleX(1); } to { transform: scaleX(.28); } }
+  @keyframes bob { from { transform: translateY(-3px) rotate(-4deg); } to { transform: translateY(3px) rotate(5deg); } }
+  @keyframes pathA {
+    0% { transform: translate(-12vw, 14vh); } 25% { transform: translate(25vw, 6vh); }
+    50% { transform: translate(55vw, 18vh); } 75% { transform: translate(80vw, 8vh); } 100% { transform: translate(112vw, 16vh); }
+  }
+  @keyframes pathB {
+    0% { transform: translate(112vw, 52vh) scaleX(-1); } 30% { transform: translate(70vw, 40vh) scaleX(-1); }
+    60% { transform: translate(35vw, 58vh) scaleX(-1); } 100% { transform: translate(-12vw, 46vh) scaleX(-1); }
+  }
+  @keyframes pathC {
+    0% { transform: translate(10vw, 105vh); } 35% { transform: translate(30vw, 70vh); }
+    70% { transform: translate(64vw, 82vh); } 100% { transform: translate(90vw, -10vh); }
+  }
+  @keyframes pathD {
+    0% { transform: translate(90vw, -8vh) scaleX(-1); } 40% { transform: translate(60vw, 30vh) scaleX(-1); }
+    100% { transform: translate(-12vw, 88vh) scaleX(-1); }
+  }
+
+  /* paw prints */
+  .paw { position: absolute; width: 22px; height: 22px; color: var(--accent); opacity: 0; transform: rotate(var(--rot)); animation: paw-step 11s ease-in-out infinite; }
+  .paw svg { display: block; width: 100%; height: 100%; }
+  @keyframes paw-step {
+    0% { opacity: 0; transform: rotate(var(--rot)) scale(.5); }
+    4% { opacity: .3; transform: rotate(var(--rot)) scale(1); }
+    38% { opacity: .3; transform: rotate(var(--rot)) scale(1); }
+    52%, 100% { opacity: 0; transform: rotate(var(--rot)) scale(1); }
+  }
+
+  /* bubbles */
+  .bubble { position: absolute; bottom: -40px; left: var(--x); width: var(--s); height: var(--s); animation: rise var(--d) linear var(--delay) infinite; }
+  .bubble i {
+    display: block; width: 100%; height: 100%; border-radius: 50%;
+    background:
+      radial-gradient(circle at 32% 28%, rgba(255,255,255,.95) 0 9%, rgba(255,255,255,.2) 20%, transparent 46%),
+      radial-gradient(circle at 50% 50%, transparent 56%, rgba(255,186,212,.55) 66%, rgba(160,222,236,.65) 77%, rgba(255,255,255,.8) 88%, transparent 92%);
+    animation: drift 3.4s ease-in-out infinite alternate;
+  }
+  [data-scheme="dark"] .bubble i {
+    background:
+      radial-gradient(circle at 32% 28%, rgba(255,255,255,.95) 0 9%, rgba(255,255,255,.25) 20%, transparent 46%),
+      radial-gradient(circle at 50% 50%, rgba(200,230,255,.12) 0 52%, rgba(255,186,212,.6) 66%, rgba(160,222,236,.75) 77%, rgba(255,255,255,.85) 88%, transparent 92%);
+    box-shadow: 0 0 10px rgba(180, 220, 255, .18);
+  }
+  @keyframes rise { 0% { transform: translateY(0); opacity: 0; } 8% { opacity: .95; } 88% { opacity: .95; } 100% { transform: translateY(calc(-100vh - 80px)); opacity: 0; } }
+  @keyframes drift { from { transform: translateX(-9px); } to { transform: translateX(9px); } }
+
+  /* sparkles */
+  .spark { position: absolute; left: var(--x); top: var(--y); width: var(--s); height: var(--s); opacity: 0; animation: twinkle var(--d) ease-in-out var(--delay) infinite; }
+  .spark svg { display: block; width: 100%; height: 100%; }
+  @keyframes twinkle { 0%, 100% { opacity: 0; transform: scale(.2) rotate(0); } 50% { opacity: var(--o, .9); transform: scale(1) rotate(45deg); } }
+
+  /* petals */
+  .petal { position: absolute; top: -40px; left: var(--x); width: var(--s); animation: fall var(--d) linear var(--delay) infinite; }
+  .petal i { display: block; animation: flutter var(--f) ease-in-out infinite alternate; }
+  .petal svg { display: block; width: 100%; height: auto; }
+  @keyframes fall { 0% { transform: translate(0, 0); opacity: 0; } 6% { opacity: .95; } 92% { opacity: .95; } 100% { transform: translate(var(--dx), calc(100vh + 80px)); opacity: 0; } }
+  @keyframes flutter { from { transform: rotate(-35deg) scaleX(1); } to { transform: rotate(40deg) scaleX(.45); } }
+
+  /* gold dust */
+  .dust {
+    position: absolute; left: var(--x); top: var(--y); width: var(--s); height: var(--s); border-radius: 50%;
+    background: radial-gradient(circle, #FFF3D2 0%, #DDB873 50%, transparent 72%);
+    box-shadow: 0 0 6px 1px rgba(232, 196, 130, .55);
+    opacity: 0; animation: dust var(--d) ease-in-out var(--delay) infinite;
+  }
+  @keyframes dust { 0% { opacity: 0; transform: translate(0, 0); } 25% { opacity: var(--o); } 75% { opacity: var(--o); } 100% { opacity: 0; transform: translate(var(--dx), var(--dy)); } }
+
+  /* Celebration after booking */
+  .burst { position: fixed; left: 50%; bottom: 90px; z-index: 10; pointer-events: none; }
+  .burst i {
+    position: absolute; left: 0; top: 0; font-style: normal; font-size: 20px; line-height: 1;
+    animation: fly-out .8s cubic-bezier(.2, .7, .3, 1) forwards;
+  }
+  .burst i svg { display: block; width: 22px; height: 22px; }
+  @keyframes fly-out { from { transform: translate(-50%, 0) scale(.4); opacity: 1; }
+                       to { transform: translate(calc(-50% + var(--x)), var(--y)) scale(1.1) rotate(var(--r)); opacity: 0; } }
+  @keyframes shimmer { 0%, 100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
+
+  /* ======================= 1. Мишки (cute) ======================= */
+  [data-theme="cute"] { --radius: 20px; }
+  [data-theme="cute"] body {
+    background:
+      radial-gradient(120% 60% at 100% 0%, var(--accent-soft), transparent 60%),
+      radial-gradient(90% 50% at 0% 30%, rgba(186, 160, 255, .12), transparent 60%),
+      var(--bg);
+    background-attachment: fixed;
+  }
+  [data-theme="cute"] .list, [data-theme="cute"] .cal, [data-theme="cute"] .wait,
+  [data-theme="cute"] .len { box-shadow: 0 8px 24px -14px var(--accent-line); }
+  [data-theme="cute"] .ticket { border-radius: 26px; }
+  [data-theme="cute"] .time, [data-theme="cute"] .cell { border-radius: 16px; }
+  [data-theme="cute"] .len { border-radius: 18px; }
+
+  /* ======================= 2. Котик (kitty) ======================= */
+  [data-theme="kitty"] {
+    --radius: 20px;
+    --num: "Comfortaa", "Nunito", system-ui, sans-serif;
+    --ui: "Nunito", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --bg: #FFF6F0; --section: #FFFFFF; --text: #4B3631; --hint: #A38C85; --sep: rgba(170, 120, 105, .18);
+    --skin: #F4D2BF;
+  }
+  [data-theme="kitty"][data-scheme="dark"] { --bg: #211A1B; --section: #2E2427; --text: #F8EDE8; --hint: #A9958F; --sep: rgba(255, 220, 205, .1); }
+  [data-theme="kitty"] body {
+    background:
+      radial-gradient(110% 55% at 100% 0%, rgba(255, 186, 150, .26), transparent 60%),
+      radial-gradient(80% 45% at 0% 40%, var(--accent-soft), transparent 65%),
+      var(--bg);
+    background-attachment: fixed;
+  }
+  [data-theme="kitty"] h1 { font-size: 29px; letter-spacing: -.02em; }
+  [data-theme="kitty"] .biz { font-weight: 700; color: var(--accent-text); }
+  [data-theme="kitty"] .step h2 { font-family: var(--num); font-size: 17px; font-weight: 700; }
+  [data-theme="kitty"] .cat-h b { font-family: var(--num); font-weight: 700; }
+  [data-theme="kitty"] .len-num, [data-theme="kitty"] .time b, [data-theme="kitty"] .cell-num { font-weight: 700; }
+  [data-theme="kitty"] .list, [data-theme="kitty"] .cal, [data-theme="kitty"] .wait,
+  [data-theme="kitty"] .len { box-shadow: 0 10px 26px -16px rgba(190, 110, 90, .5); }
+  [data-theme="kitty"] .ticket { border-radius: 26px; background: linear-gradient(135deg, rgba(255, 190, 160, .32), var(--accent-soft)), var(--bg); }
+  [data-theme="kitty"] .time, [data-theme="kitty"] .cell { border-radius: 18px; }
+  [data-theme="kitty"] .len { border-radius: 20px; }
+
+  /* ======================= 3. Перлина (pearl) ======================= */
+  [data-theme="pearl"] {
+    --radius: 18px;
+    --display: "Playfair Display", Georgia, serif;
+    --num: "Manrope", system-ui, sans-serif;
+    --ui: "Manrope", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --bg: #F4F1EF; --section: #FFFFFF; --text: #283340; --hint: #858F9C; --sep: rgba(110, 130, 150, .18);
+    --nacre: linear-gradient(125deg, #FFE1E9 0%, #DFF0F1 28%, #E3DFFB 55%, #FFF0DD 80%, #FFE1E9 100%);
+    --sel-bg: var(--nacre); --sel-text: #283340; --btn-bg: var(--nacre);
+    --nail-1: #FFF6F8; --nail-2: #DCC3DD; --claw-1: #7189A3; --claw-2: #1B283A;
+  }
+  [data-theme="pearl"][data-scheme="dark"] { --bg: #0D1925; --section: #152737; --text: #EAF1F6; --hint: #7F95A8; --sep: rgba(170, 205, 235, .12); }
+  [data-theme="pearl"] body {
+    background:
+      radial-gradient(90% 45% at 100% 0%, rgba(255, 200, 215, .55), transparent 60%),
+      radial-gradient(80% 45% at 0% 38%, rgba(180, 225, 232, .5), transparent 60%),
+      radial-gradient(100% 50% at 50% 105%, rgba(212, 204, 255, .45), transparent 60%),
+      var(--bg);
+    background-attachment: fixed;
+  }
+  [data-theme="pearl"][data-scheme="dark"] body {
+    background:
+      radial-gradient(90% 45% at 100% 0%, rgba(255, 170, 200, .14), transparent 60%),
+      radial-gradient(80% 45% at 0% 38%, rgba(90, 200, 220, .13), transparent 60%),
+      radial-gradient(100% 50% at 50% 105%, rgba(120, 110, 255, .16), transparent 60%),
+      var(--bg);
+    background-attachment: fixed;
+  }
+  [data-theme="pearl"] .biz { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .24em; }
+  [data-theme="pearl"] h1 { font-style: italic; font-weight: 600; font-size: 37px; letter-spacing: -.01em; }
+  [data-theme="pearl"] .ticket {
+    --text: #283340; --hint: #6B7988; color: var(--text);
+    background: var(--nacre); background-size: 220% 220%; animation: shimmer 12s ease infinite;
+    box-shadow: 0 14px 34px -20px rgba(50, 80, 120, .65), inset 0 0 0 1px rgba(255, 255, 255, .85);
+  }
+  [data-theme="pearl"] .cat-h b, [data-theme="pearl"] .extras-h { font-family: var(--display); font-style: italic; font-size: 21px; font-weight: 600; }
+  [data-theme="pearl"] .list, [data-theme="pearl"] .cal, [data-theme="pearl"] .wait,
+  [data-theme="pearl"] .len { box-shadow: 0 10px 28px -18px rgba(50, 80, 120, .45); }
+  [data-theme="pearl"][data-scheme="dark"] .list, [data-theme="pearl"][data-scheme="dark"] .cal,
+  [data-theme="pearl"][data-scheme="dark"] .wait, [data-theme="pearl"][data-scheme="dark"] .len { box-shadow: none; }
+  [data-theme="pearl"] .cell[aria-pressed="true"], [data-theme="pearl"] .time[aria-pressed="true"],
+  [data-theme="pearl"] .chip[aria-pressed="true"], [data-theme="pearl"] .step.done .step-n {
+    background-size: 220% 220%; animation: shimmer 6s ease infinite;
+    box-shadow: 0 6px 16px -8px rgba(60, 90, 130, .55), inset 0 0 0 1px rgba(255, 255, 255, .9);
+  }
+  [data-theme="pearl"] .len[aria-pressed="true"] {
+    background: linear-gradient(var(--section), var(--section)) padding-box, var(--nacre) border-box;
+    border-color: transparent; box-shadow: 0 8px 22px -8px rgba(150, 140, 220, .6);
+  }
+  [data-theme="pearl"] .fallback-btn { color: #283340; }
+
+  /* ======================= 4. Хром (chrome) ======================= */
+  [data-theme="chrome"] {
+    --radius: 16px;
+    --num: "Unbounded", "Onest", system-ui, sans-serif;
+    --ui: "Onest", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --bg: #0A0A0F; --section: #15151D; --text: #F2F2F7; --hint: #8D8D9D; --sep: rgba(255, 255, 255, .09);
+    --holo: linear-gradient(115deg, #FFD1EF 0%, #D8C6FF 22%, #BCEEFF 44%, #D4FFD9 64%, #FFE8C2 82%, #FFD1EF 100%);
+    --sel-bg: var(--holo); --sel-text: #15121B; --btn-bg: var(--holo);
+    --nail-1: #FFD9F3; --nail-2: #B8ECFF; --claw-1: #F1F1F8; --claw-2: #575770;
+    --skin: #E9C3AE;
+  }
+  [data-theme="chrome"] body {
+    background:
+      radial-gradient(80% 40% at 90% -6%, rgba(205, 185, 255, .24), transparent 60%),
+      radial-gradient(70% 40% at 0% 28%, rgba(140, 225, 255, .1), transparent 60%),
+      radial-gradient(70% 40% at 100% 72%, rgba(255, 180, 230, .08), transparent 60%),
+      var(--bg);
+    background-attachment: fixed;
+  }
+  [data-theme="chrome"] .biz { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .24em; }
+  [data-theme="chrome"] h1 {
+    font-weight: 800; font-size: 27px;
+    background: linear-gradient(100deg, #8F8F9E 0%, #FFFFFF 18%, #ADADBC 34%, #FFFFFF 50%, #8A8A99 66%, #EDEDF5 82%, #8F8F9E 100%);
+    background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent;
+    animation: chrome-shine 6s linear infinite;
+  }
+  @keyframes chrome-shine { from { background-position: 0% 0; } to { background-position: -200% 0; } }
+  [data-theme="chrome"] .ticket {
+    background: linear-gradient(#14141C, #14141C) padding-box, var(--holo) border-box;
+    border: 1.5px solid transparent; box-shadow: 0 0 44px -14px rgba(200, 180, 255, .45);
+  }
+  [data-theme="chrome"] .ticket-cut { border-top-color: rgba(255, 255, 255, .16); }
+  [data-theme="chrome"] .ticket-time b { background: var(--holo); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  [data-theme="chrome"] .list, [data-theme="chrome"] .cal, [data-theme="chrome"] .wait,
+  [data-theme="chrome"] .len { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .06); }
+  [data-theme="chrome"] .step-n { border-color: rgba(255, 255, 255, .2); color: #E8E8F0; }
+  [data-theme="chrome"] .cell[aria-pressed="true"], [data-theme="chrome"] .time[aria-pressed="true"],
+  [data-theme="chrome"] .chip[aria-pressed="true"], [data-theme="chrome"] .step.done .step-n {
+    background-size: 300% 300%; animation: shimmer 5s ease infinite; box-shadow: 0 0 18px -3px rgba(205, 190, 255, .6);
+  }
+  [data-theme="chrome"] .len[aria-pressed="true"] {
+    background: linear-gradient(#1B1B25, #1B1B25) padding-box, var(--holo) border-box;
+    border-color: transparent; box-shadow: 0 0 22px -6px rgba(205, 190, 255, .6);
+  }
+  [data-theme="chrome"] .dots i { background: #D8C6FF; }
+  [data-theme="chrome"] .fallback-btn { color: #15121B; }
+
+  /* ======================= 5. Квіти (bloom) ======================= */
+  [data-theme="bloom"] {
+    --radius: 20px;
+    --display: "Caveat", "Comfortaa", cursive;
+    --num: "Nunito", system-ui, sans-serif;
+    --ui: "Nunito", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --bg: #FFF7F6; --section: #FFFFFF; --text: #3D2B31; --hint: #A08B92; --sep: rgba(190, 130, 145, .18);
+    --leaf: #6FA27D;
+  }
+  [data-theme="bloom"][data-scheme="dark"] { --bg: #1D1518; --section: #2A1F24; --text: #F7EBEE; --hint: #AA969C; --sep: rgba(255, 210, 222, .1); --leaf: #8FC29C; }
+  [data-theme="bloom"] body {
+    background:
+      radial-gradient(100% 50% at 100% 0%, rgba(255, 186, 205, .4), transparent 60%),
+      radial-gradient(80% 45% at 0% 45%, rgba(176, 222, 190, .24), transparent 60%),
+      var(--bg);
+    background-attachment: fixed;
+  }
+  [data-theme="bloom"][data-scheme="dark"] body {
+    background:
+      radial-gradient(100% 50% at 100% 0%, rgba(255, 150, 185, .14), transparent 60%),
+      radial-gradient(80% 45% at 0% 45%, rgba(130, 200, 150, .08), transparent 60%),
+      var(--bg);
+    background-attachment: fixed;
+  }
+  [data-theme="bloom"] h1 { font-size: 48px; line-height: 1; letter-spacing: 0; margin-bottom: 20px; }
+  [data-theme="bloom"] .biz { font-weight: 700; color: var(--leaf); }
+  [data-theme="bloom"] .step h2 { font-weight: 700; }
+  [data-theme="bloom"] .cat-h b, [data-theme="bloom"] .extras-h { font-family: var(--display); font-size: 28px; font-weight: 700; line-height: 1; }
+  [data-theme="bloom"] .cal-title { font-size: 26px; font-weight: 700; }
+  [data-theme="bloom"] .list, [data-theme="bloom"] .cal, [data-theme="bloom"] .wait,
+  [data-theme="bloom"] .len { box-shadow: 0 10px 26px -18px rgba(200, 100, 130, .55); }
+  [data-theme="bloom"] .ticket { border-radius: 26px; background: linear-gradient(135deg, rgba(255, 205, 218, .6), rgba(214, 238, 220, .5)), var(--bg); }
+  [data-theme="bloom"][data-scheme="dark"] .ticket { background: linear-gradient(135deg, rgba(255, 170, 195, .17), rgba(150, 210, 170, .1)), var(--bg); }
+  [data-theme="bloom"] .time, [data-theme="bloom"] .cell { border-radius: 16px; }
+
+  /* ======================= 6. Золото (luxe) ======================= */
+  [data-theme="luxe"] {
+    --radius: 14px;
+    --display: "Cormorant Garamond", Georgia, serif;
+    --num: "Montserrat", system-ui, sans-serif;
+    --ui: "Montserrat", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --bg: #0C0A0B; --section: #171314; --text: #F3EBE0; --hint: #9C8E83; --sep: rgba(214, 178, 120, .16);
+    --gold: linear-gradient(135deg, #F8E5B9 0%, #DDB873 28%, #A97E3F 55%, #EDCF90 80%, #F8E5B9 100%);
+    --sel-bg: var(--gold); --sel-text: #1C150C; --btn-bg: var(--gold);
+    --nail-1: #F6E1B0; --nail-2: #B48847; --claw-1: #5A463D; --claw-2: #0F0B0B;
+    --skin: #E6BFA6;
+    font-variant-numeric: lining-nums;
+  }
+  [data-theme="luxe"] body {
+    font-size: 15px;
+    background:
+      radial-gradient(90% 38% at 50% -8%, rgba(214, 178, 120, .18), transparent 70%),
+      radial-gradient(70% 40% at 100% 100%, rgba(160, 60, 80, .1), transparent 70%),
+      var(--bg);
+    background-attachment: fixed;
+  }
+  [data-theme="luxe"] .biz { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .32em; color: #D4AF6A; }
+  [data-theme="luxe"] h1 {
+    font-style: italic; font-weight: 600; font-size: 46px; line-height: 1.02; letter-spacing: 0;
+    background: var(--gold); background-size: 200% 200%; -webkit-background-clip: text; background-clip: text; color: transparent;
+    animation: shimmer 9s ease infinite;
+  }
+  [data-theme="luxe"] .ticket { background: linear-gradient(#141011, #141011) padding-box, var(--gold) border-box; border: 1px solid transparent; }
+  [data-theme="luxe"] .ticket-cut { border-top: 1px dashed rgba(214, 178, 120, .45); }
+  [data-theme="luxe"] .ticket-time b {
+    font-family: var(--display); font-weight: 600; font-size: 46px; letter-spacing: 0;
+    background: var(--gold); -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  [data-theme="luxe"] .step h2 { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .2em; }
+  [data-theme="luxe"] .step h2::after { content: ""; flex: 1; border-top: 1px solid var(--sep); }
+  [data-theme="luxe"] .step-n { border: 1px solid rgba(214, 178, 120, .55); color: #D9B673; font-family: var(--display); font-style: italic; font-size: 17px; }
+  [data-theme="luxe"] .cat-h b, [data-theme="luxe"] .extras-h { font-family: var(--display); font-style: italic; font-size: 25px; font-weight: 600; }
+  [data-theme="luxe"] .cal-title { font-style: italic; font-size: 24px; }
+  [data-theme="luxe"] .len-num { font-family: var(--display); font-size: 21px; font-weight: 600; }
+  [data-theme="luxe"] .list, [data-theme="luxe"] .cal, [data-theme="luxe"] .wait,
+  [data-theme="luxe"] .len { box-shadow: inset 0 0 0 1px rgba(214, 178, 120, .13); }
+  [data-theme="luxe"] .cell[aria-pressed="true"], [data-theme="luxe"] .time[aria-pressed="true"],
+  [data-theme="luxe"] .chip[aria-pressed="true"], [data-theme="luxe"] .step.done .step-n {
+    background-size: 200% 200%; animation: shimmer 6s ease infinite; box-shadow: 0 0 18px -4px rgba(214, 178, 120, .5);
+  }
+  [data-theme="luxe"] .len[aria-pressed="true"] {
+    background: linear-gradient(#1C1718, #1C1718) padding-box, var(--gold) border-box;
+    border-color: transparent; box-shadow: 0 0 24px -6px rgba(214, 178, 120, .5);
+  }
+  [data-theme="luxe"] .dots i { background: #D4AF6A; }
+  [data-theme="luxe"] .fallback-btn { color: #1C150C; }
+  [data-theme="luxe"] .mascot { top: -26px; width: 58px; height: 58px; }
+
+  /* ======================= Строгий (elegant), без анимаций ======================= */
+  [data-theme="elegant"] {
+    --radius: 14px;
+    --display: "Cormorant Garamond", "Cormorant", Georgia, "Times New Roman", serif;
+    --num: "Cormorant Garamond", "Cormorant", Georgia, "Times New Roman", serif;
+    --ui: "Montserrat", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    font-variant-numeric: lining-nums;
+  }
+  [data-theme="elegant"] body {
+    font-size: 15px;
+    background: radial-gradient(140% 42% at 50% -8%, var(--accent-soft), transparent 70%), var(--bg);
+    background-attachment: fixed;
+  }
+  [data-theme="elegant"] .biz { font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: .24em; }
+  [data-theme="elegant"] .rating b { font-size: 17px; font-weight: 600; }
+  [data-theme="elegant"] .rating b::before { color: var(--accent-text); }
+  [data-theme="elegant"] h1 { font-style: italic; font-weight: 500; font-size: 40px; line-height: 1.05; letter-spacing: 0; margin: 4px 0 22px; }
+  [data-theme="elegant"] .banner { border-radius: 12px; font-size: 13px; }
+  [data-theme="elegant"] .ticket { background: var(--section); border: 1px solid var(--accent-line); border-radius: 18px; }
+  [data-theme="elegant"] .ticket-service { font-weight: 500; font-size: 16px; }
+  [data-theme="elegant"] .ticket-cut { border-top: 1px solid var(--sep); }
+  [data-theme="elegant"] .ticket-cut::before, [data-theme="elegant"] .ticket-cut::after { display: none; }
+  [data-theme="elegant"] .ticket-time b { font-weight: 500; font-size: 46px; letter-spacing: 0; }
+  [data-theme="elegant"] .gift { background: transparent; color: var(--accent-text); border: 1px solid var(--accent-line); }
+  [data-theme="elegant"] .step h2 { gap: 12px; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .18em; }
+  [data-theme="elegant"] .step h2::after { content: ""; flex: 1; border-top: 1px solid var(--sep); }
+  [data-theme="elegant"] .step-n {
+    width: auto; height: auto; border: 0; border-radius: 0; background: none;
+    font-size: 26px; font-style: italic; font-weight: 500; line-height: 1; letter-spacing: 0; text-transform: none;
+  }
+  [data-theme="elegant"] .step.done .step-n { background: none; color: var(--accent-text); }
+  [data-theme="elegant"] .cat-h b, [data-theme="elegant"] .extras-h { font-family: var(--display); font-style: italic; font-weight: 500; font-size: 23px; }
+  [data-theme="elegant"] .len { background: transparent; box-shadow: inset 0 0 0 1px var(--sep); }
+  [data-theme="elegant"] .len-num { font-size: 20px; }
+  [data-theme="elegant"] .svc { padding: 13px 16px; }
+  [data-theme="elegant"] .svc + .svc::before { left: 16px; right: 16px; }
+  [data-theme="elegant"] .svc-ico { display: none; }
+  [data-theme="elegant"] .svc-price b { font-size: 21px; font-weight: 600; }
+  [data-theme="elegant"] .svc[aria-pressed="true"] { box-shadow: inset 3px 0 0 var(--accent); }
+  [data-theme="elegant"] .chip { border-width: 1px; font-size: 13px; }
+  [data-theme="elegant"] .nearest { border-width: 1px; }
+  [data-theme="elegant"] .nearest i { font-size: 15px; color: var(--accent-text); }
+  [data-theme="elegant"] .cal-title { font-style: italic; font-size: 24px; font-weight: 500; }
+  [data-theme="elegant"] .cal-nav button { font-family: var(--num); font-size: 22px; }
+  [data-theme="elegant"] .cal-wd { font-size: 10px; text-transform: uppercase; letter-spacing: .12em; }
+  [data-theme="elegant"] .cell { aspect-ratio: 1; border-radius: 50%; }
+  [data-theme="elegant"] .cell-num { font-family: var(--ui); font-size: 14px; font-weight: 500; }
+  [data-theme="elegant"] .cell.full { box-shadow: inset 0 0 0 1px var(--accent-line); }
+  [data-theme="elegant"] .dots i { width: 4px; height: 4px; }
+  [data-theme="elegant"] .lg { border-radius: 50%; }
+  [data-theme="elegant"] .wait button { border-width: 1px; }
+  [data-theme="elegant"] .tgroup-label { font-size: 10px; text-transform: uppercase; letter-spacing: .16em; }
+  [data-theme="elegant"] .time { border-width: 1px; border-radius: 10px; }
+  [data-theme="elegant"] .time b { font-family: var(--ui); font-size: 15px; font-weight: 500; }
+  [data-theme="elegant"] .field span { font-size: 11px; text-transform: uppercase; letter-spacing: .14em; }
+  [data-theme="elegant"] .fallback-btn { border-radius: 12px; font-size: 13px; text-transform: uppercase; letter-spacing: .14em; }
+
   @media (prefers-reduced-motion: reduce) {
     * { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+    .sky { display: none !important; }
   }
 </style>
 </head>
 <body>
-  <p class="biz" id="biz"></p>
-  <h1 id="title">Онлайн-запись</h1>
+  <div class="sky" id="sky" aria-hidden="true"></div>
 
-  <div class="banner" id="banner" hidden></div>
-
-  <section class="ticket" aria-live="polite">
-    <div class="ticket-top">
-      <div class="ticket-service" id="tkService"><span class="empty">Услуга не выбрана</span></div>
-      <div class="ticket-meta" id="tkMeta"></div>
+  <main class="app">
+    <div class="top">
+      <p class="biz" id="biz"></p>
+      <div class="rating" id="rating"><b id="ratingValue"></b><span id="ratingCount"></span></div>
     </div>
-    <div class="ticket-cut" aria-hidden="true"></div>
-    <div class="ticket-bottom">
-      <div class="ticket-date" id="tkDate"><span class="empty">День и время</span></div>
-      <div class="ticket-time" id="tkTime">--:--</div>
-    </div>
-  </section>
+    <h1 id="title"></h1>
 
-  <section class="step" id="stepService">
-    <h2><span class="step-n">1</span><span id="hService">Выберите услугу</span></h2>
-    <div class="list" id="services"></div>
-  </section>
+    <div class="banner" id="banner" hidden></div>
 
-  <section class="step locked" id="stepDay">
-    <h2><span class="step-n">2</span><span id="hDay">Выберите день</span></h2>
-    <div class="days" id="days"></div>
-    <p class="note" id="dayNote" hidden></p>
-  </section>
+    <section class="ticket" aria-live="polite">
+      <div class="mascot" id="mascot" aria-hidden="true"></div>
+      <div class="ticket-top">
+        <div class="ticket-service" id="tkService"></div>
+        <div class="ticket-meta" id="tkMeta"></div>
+        <span class="gift" id="tkGift" hidden></span>
+      </div>
+      <div class="ticket-cut" aria-hidden="true"></div>
+      <div class="ticket-bottom">
+        <div class="ticket-date" id="tkDate"></div>
+        <div class="ticket-time"><b id="tkTime">--:--</b><small id="tkUntil"></small></div>
+      </div>
+    </section>
 
-  <section class="step locked" id="stepTime">
-    <h2><span class="step-n">3</span><span id="hTime">Выберите время</span></h2>
-    <div id="times"></div>
-  </section>
+    <section class="step" id="stepService">
+      <h2><span class="step-n">1<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg></span><span id="hService"></span></h2>
+      <p class="hint" id="lenHint" hidden></p>
+      <div id="services"></div>
+      <div class="extras" id="extras" hidden>
+        <p class="extras-h" id="hExtra"></p>
+        <div class="chips" id="chips"></div>
+      </div>
+    </section>
 
-  <section class="step locked" id="stepContacts">
-    <h2><span class="step-n">4</span><span id="hContacts">Ваши контакты</span></h2>
-    <div class="list">
-      <label class="field"><span id="lName">Имя</span>
-        <input id="name" autocomplete="given-name" maxlength="60" placeholder="Как к вам обращаться">
-      </label>
-      <label class="field"><span id="lPhone">Телефон</span>
-        <input id="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="30" placeholder="+380 67 123 45 67">
-      </label>
-    </div>
-    <div class="error" id="error"></div>
-  </section>
+    <section class="step locked" id="stepDay">
+      <h2><span class="step-n">2<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg></span><span id="hDay"></span></h2>
+      <button class="nearest" id="nearest" type="button" hidden></button>
+      <div class="cal">
+        <div class="cal-head">
+          <div class="cal-title" id="calTitle"></div>
+          <div class="cal-nav">
+            <button type="button" id="prevMonth">‹</button>
+            <button type="button" id="nextMonth">›</button>
+          </div>
+        </div>
+        <div class="cal-grid" id="calGrid"></div>
+        <div class="legend" id="legend"></div>
+      </div>
+      <div class="wait" id="wait" hidden>
+        <p id="waitText"></p>
+        <button type="button" id="waitBtn"></button>
+      </div>
+      <p class="note" id="dayNote" hidden></p>
+    </section>
 
+    <section class="step locked" id="stepTime">
+      <h2><span class="step-n">3<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg></span><span id="hTime"></span></h2>
+      <div id="times"></div>
+    </section>
+
+    <section class="step locked" id="stepContacts">
+      <h2><span class="step-n">4<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg></span><span id="hContacts"></span></h2>
+      <div class="list">
+        <label class="field"><span id="lName"></span>
+          <input id="name" autocomplete="given-name" maxlength="60">
+        </label>
+        <label class="field"><span id="lPhone"></span>
+          <input id="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="30" placeholder="+380 67 123 45 67">
+        </label>
+        <label class="field"><span id="lWish"></span>
+          <input id="wish" maxlength="200">
+        </label>
+      </div>
+      <div class="error" id="error" role="alert"></div>
+      <p class="note" id="ppNote" hidden></p>
+    </section>
+  </main>
+
+  <div class="sky front" id="skyFront" aria-hidden="true"></div>
   <button class="fallback-btn" id="fallbackBtn" hidden disabled></button>
+
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <linearGradient id="gNail" x1="0" y1="0" x2="1" y2="1"><stop offset="0" class="n1"/><stop offset="1" class="n2"/></linearGradient>
+      <linearGradient id="gClaw" x1="0" y1="0" x2="1" y2="1"><stop offset="0" class="c1"/><stop offset="1" class="c2"/></linearGradient>
+      <linearGradient id="gSkin" x1="0" y1="0" x2="0" y2="1"><stop offset=".45" class="s1"/><stop offset="1" class="s2"/></linearGradient>
+      <symbol id="i-check" viewBox="0 0 24 24">
+        <path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+      </symbol>
+      <symbol id="i-paw" viewBox="0 0 24 24">
+        <ellipse cx="12" cy="16" rx="5.2" ry="4.4" fill="currentColor"/>
+        <circle cx="6.2" cy="10.6" r="2.2" fill="currentColor"/>
+        <circle cx="9.6" cy="7.2" r="2.2" fill="currentColor"/>
+        <circle cx="14.4" cy="7.2" r="2.2" fill="currentColor"/>
+        <circle cx="17.8" cy="10.6" r="2.2" fill="currentColor"/>
+      </symbol>
+      <symbol id="i-star" viewBox="0 0 24 24">
+        <path d="M12 2C12.6 8.2 15.8 11.4 22 12 15.8 12.6 12.6 15.8 12 22 11.4 15.8 8.2 12.6 2 12 8.2 11.4 11.4 8.2 12 2Z" fill="currentColor"/>
+      </symbol>
+      <symbol id="i-flower" viewBox="0 0 24 24">
+        <g fill="currentColor">
+          <ellipse cx="12" cy="6.6" rx="3.6" ry="4.6"/>
+          <ellipse cx="12" cy="6.6" rx="3.6" ry="4.6" transform="rotate(72 12 12)"/>
+          <ellipse cx="12" cy="6.6" rx="3.6" ry="4.6" transform="rotate(144 12 12)"/>
+          <ellipse cx="12" cy="6.6" rx="3.6" ry="4.6" transform="rotate(216 12 12)"/>
+          <ellipse cx="12" cy="6.6" rx="3.6" ry="4.6" transform="rotate(288 12 12)"/>
+        </g>
+        <circle cx="12" cy="12" r="2.4" fill="#fff" opacity=".8"/>
+      </symbol>
+      <symbol id="i-gem" viewBox="0 0 24 24">
+        <path d="M7 4h10l4.5 5.2L12 20.5 2.5 9.2z" fill="currentColor"/>
+        <path d="M2.5 9.2h19M7 4l2.6 5.2L12 4l2.4 5.2L17 4M9.6 9.2L12 20.5l2.4-11.3" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="1"/>
+      </symbol>
+      <symbol id="i-clock" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/>
+        <path d="M12 7v5.2l3.4 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+      </symbol>
+    </defs>
+  </svg>
 
 <script>
 (function () {
@@ -285,88 +803,267 @@
   const tg = window.Telegram && window.Telegram.WebApp;
   const inTelegram = !!(tg && tg.platform && tg.platform !== "unknown");
   const $ = (id) => document.getElementById(id);
+  const root = document.documentElement;
+  const params = new URLSearchParams(location.search);
+  const showcase = params.has("showcase");  // страница с вариантами оформления: всё уже выбрано для примера
 
   // ---------- Data from the bot (in the link) ----------
-  const DEMO = {
-    v: 1, g: Math.floor(Date.now() / 1000), b: "Демо: студия маникюра", cur: "грн", mn: "мин", u: "",
-    st: 30, ld: 60, nd: todayCode(), nm: 9 * 60, n: 14, a: "#A8326B",
-    wd: ["Пн","Вт","Ср","Чт","Пт","Сб","Вс"],
-    mo: ["января","февраля","марта","апреля","мая","июня","июля","августа","сентября","октября","ноября","декабря"],
-    s: [["💅","Маникюр классический",500,60],["✨","Маникюр + гель-лак",800,90],["🧴","Снятие покрытия",200,30]],
-    d: [], tx: {}
-  };
-  function todayCode() {
-    const d = new Date();
-    return "" + d.getFullYear() + String(d.getMonth() + 1).padStart(2, "0") + String(d.getDate()).padStart(2, "0");
-  }
   function decodePayload() {
-    const raw = new URLSearchParams(location.search).get("p");
+    const raw = params.get("p");
     if (!raw) return null;
     try {
       const b64 = raw.replace(/-/g, "+").replace(/_/g, "/");
       const bin = atob(b64 + "===".slice((b64.length + 3) % 4));
-      const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0));
-      return JSON.parse(new TextDecoder().decode(bytes));
+      return JSON.parse(new TextDecoder().decode(Uint8Array.from(bin, (c) => c.charCodeAt(0))));
     } catch (e) { return null; }
-  }
-  let data = decodePayload();
-  const demo = !data;
-  if (demo) {
-    data = DEMO;
-    // demo schedule: every weekday 10:00-19:00
-    const start = codeToDate(data.nd);
-    for (let i = 0; i < data.n; i++) {
-      const d = addDays(start, i);
-      if (d.getDay() === 0) continue;
-      const bits = "1".repeat(18);
-      data.d.push([dateToCode(d), 600, 18, data.s.map(() => bitsToHex(bits))]);
-    }
   }
   function bitsToHex(bits) {
     let out = "";
     for (let i = 0; i < bits.length; i += 4) out += parseInt(bits.slice(i, i + 4).padEnd(4, "0"), 2).toString(16);
     return out;
   }
-
-  const TX = Object.assign({
-    title: "Онлайн-запись",
-    service: "Выберите услугу",
-    day: "Выберите день",
-    time: "Выберите время",
-    contacts: "Ваши контакты",
-    name: "Имя",
-    phone: "Телефон",
-    button: "Записаться на {time}",
-    choose: "Выберите время",
-    morning: "Утро", afternoon: "День", evening: "Вечер",
-    busy: "На ближайшие дни это время занято. Выберите другую услугу или напишите мастеру в чат.",
-    stale: "Расписание могло измениться. Чтобы обновить его, закройте окно и снова нажмите «Записаться».",
-    bad_phone: "Проверьте номер: в нём должно быть не меньше 9 цифр.",
-    demo: "Это пример. Настоящее расписание откроется, если нажать «Записаться» в боте."
-  }, data.tx || {});
-
-  // ---------- Dates ----------
   function codeToDate(code) { return new Date(+code.slice(0, 4), +code.slice(4, 6) - 1, +code.slice(6, 8)); }
   function dateToCode(d) { return "" + d.getFullYear() + String(d.getMonth() + 1).padStart(2, "0") + String(d.getDate()).padStart(2, "0"); }
   function addDays(d, n) { const x = new Date(d); x.setDate(x.getDate() + n); return x; }
+
+  let data = decodePayload();
+  const demo = !data;
+  if (demo) {
+    data = {
+      v: 2, g: Math.floor(Date.now() / 1000), b: "Демо: студия маникюра", cur: "грн", mn: "мин", hr: "ч", u: "",
+      st: 30, ld: 60, nd: dateToCode(new Date()), nm: 9 * 60, n: 21, a: "#A8326B", rv: [4.9, "23 оценки"],
+      wd: ["Пн","Вт","Ср","Чт","Пт","Сб","Вс"],
+      mo: ["января","февраля","марта","апреля","мая","июня","июля","августа","сентября","октября","ноября","декабря"],
+      s: [["💅","Маникюр классический",500,60,"форма, кутикула, уход"],
+          ["✨","Маникюр + гель-лак",800,90,"покрытие держится до 3 недель"],
+          ["🧴","Снятие покрытия",200,30,""]],
+      d: [], fw: [], tx: {}
+    };
+    const start = codeToDate(data.nd);
+    for (let i = 0; i < data.n; i++) {
+      const d = addDays(start, i);
+      if (d.getDay() === 0) continue;
+      if (i % 5 === 3) { data.fw.push(dateToCode(d)); continue; }
+      let bits = "";
+      for (let k = 0; k < 18; k++) bits += ((k * 7 + i * 3) % 5 === 0) ? "0" : "1";
+      if (i % 4 === 1) bits = bits.replace(/1/g, (m, off) => off % 3 ? "0" : "1");
+      data.d.push([dateToCode(d), 600, 18, data.s.map(() => bitsToHex(bits))]);
+    }
+  }
+
+  // ---------- Look: theme, fonts, colors ----------
+  // Тема выбирается в config.toml бота: [design] theme = "..."
+  const THEMES = {
+    cute:    { fonts: "family=Onest:wght@400;500;600&family=Unbounded:wght@500;700",
+               sky: "butterflies", mascot: "bear", peek: "bear", icon: "paw", near: "⚡", burst: "hearts" },
+    kitty:   { fonts: "family=Nunito:wght@400;600;700&family=Comfortaa:wght@600;700",
+               sky: "paws", mascot: "cat", peek: "cat", icon: "paw", near: "🐾", burst: "paws" },
+    pearl:   { fonts: "family=Manrope:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;1,600",
+               sky: "bubbles", mascot: "shell", peek: "pearl", icon: "check", near: "✨", burst: "pearls" },
+    chrome:  { fonts: "family=Onest:wght@400;500;600&family=Unbounded:wght@600;800", dark: true, accent: "#D2C2FF",
+               sky: "sparks", mascot: "sparks", peek: "star", icon: "star", near: "✦", burst: "stars" },
+    bloom:   { fonts: "family=Nunito:wght@400;600;700&family=Caveat:wght@600;700",
+               sky: "petals", mascot: "branch", peek: "flower", icon: "flower", near: "🌸", burst: "petals" },
+    luxe:    { fonts: "family=Montserrat:wght@400;500;600&family=Cormorant+Garamond:ital,wght@0,600;1,600", dark: true, accent: "#D4AF6A",
+               sky: "dust", mascot: "monogram", peek: "gem", icon: "gem", near: "✦", burst: "gold" },
+    elegant: { fonts: "family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Montserrat:wght@400;500;600", near: "✦" },
+  };
+  const askedTheme = data.th || params.get("theme");
+  const themeName = THEMES[askedTheme] ? askedTheme : "cute";
+  const T = THEMES[themeName];
+  root.dataset.theme = themeName;
+  if (T.mascot) root.dataset.mascot = T.mascot;
+  if (T.peek) root.dataset.peek = T.peek;
+  if (T.icon) root.dataset.stepicon = T.icon;
+  const fontLink = document.createElement("link");
+  fontLink.rel = "stylesheet";
+  fontLink.href = "https://fonts.googleapis.com/css2?" + T.fonts + "&display=swap";
+  document.head.appendChild(fontLink);
+
+  // Вне Telegram (страница с вариантами) можно показать, как будет в тёмной или светлой теме Telegram
+  const fakeScheme = !inTelegram && params.get("scheme");
+  if (fakeScheme === "dark" || fakeScheme === "light") {
+    const v = fakeScheme === "dark"
+      ? { "bg-color": "#17212b", "secondary-bg-color": "#232e3c", "text-color": "#f5f5f5", "hint-color": "#708499" }
+      : { "bg-color": "#ffffff", "secondary-bg-color": "#f1f1f4", "text-color": "#000000", "hint-color": "#999999" };
+    Object.keys(v).forEach((k) => root.style.setProperty("--tg-theme-" + k, v[k]));
+  }
+
+  function rgbOf(value) {
+    const probe = document.createElement("i");
+    probe.style.cssText = "display:none;color:" + value;
+    document.body.appendChild(probe);
+    const c = (getComputedStyle(probe).color.match(/[\d.]+/g) || ["255", "255", "255"]).slice(0, 3).map(Number);
+    probe.remove();
+    return c;
+  }
+  function hexToRgb(h) {
+    const m = /^#?([0-9a-f]{6})$/i.exec(h || "");
+    if (!m) return null;
+    const n = parseInt(m[1], 16);
+    return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+  }
+  const lum = (c) => (0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]) / 255;
+  const toHex = (c) => "#" + c.map((v) => Math.round(v).toString(16).padStart(2, "0")).join("");
+  const mixTo = (c, t, k) => c.map((v, i) => Math.round(v + (t[i] - v) * k));
+  const rgbCss = (c, a) => a === undefined ? "rgb(" + c.join(",") + ")" : "rgba(" + c.join(",") + "," + a + ")";
+  const WHITE = [255, 255, 255], BLACK = [0, 0, 0];
+
+  let accent = null;
+  function applyColors() {
+    root.dataset.scheme = T.dark ? "dark"
+      : inTelegram && tg.colorScheme ? tg.colorScheme
+      : lum(rgbOf("var(--tg-theme-bg-color, #ffffff)")) < 0.4 ? "dark" : "light";
+    const rgb = hexToRgb(T.accent || data.a) || [168, 50, 107];
+    const s = root.style;
+    const l = lum(rgb);
+    const bg = rgbOf("var(--bg)");
+    s.setProperty("--accent", rgbCss(rgb));
+    s.setProperty("--accent-soft", rgbCss(rgb, .13));
+    s.setProperty("--accent-line", rgbCss(rgb, .38));
+    s.setProperty("--on-accent", l > 0.62 ? "#1f1a1e" : "#ffffff");
+    s.setProperty("--accent-text", lum(bg) < 0.4 && l < 0.5 ? rgbCss(mixTo(rgb, WHITE, .38)) : rgbCss(rgb));
+    s.setProperty("--a-nail-1", rgbCss(mixTo(rgb, WHITE, .55)));
+    s.setProperty("--a-nail-2", rgbCss(rgb));
+    s.setProperty("--a-claw-1", rgbCss(mixTo(rgb, BLACK, .3)));
+    s.setProperty("--a-claw-2", rgbCss(mixTo(rgb, BLACK, .8)));
+    accent = { hex: toHex(rgb), light: l > 0.62, rgb, bgHex: toHex(bg), tint: (k) => rgbCss(mixTo(rgb, WHITE, k)) };
+    if (inTelegram) {
+      try { tg.setHeaderColor(accent.bgHex); tg.setBackgroundColor(accent.bgHex); }
+      catch (e) { try { tg.setHeaderColor("bg_color"); tg.setBackgroundColor("bg_color"); } catch (e2) {} }
+      try { if (tg.setBottomBarColor) tg.setBottomBarColor(accent.bgHex); } catch (e) {}
+    }
+  }
+  applyColors();
+
+  // ---------- Texts: built-in Russian and Ukrainian, the bot can override any of them ----------
+  const DICT = {
+    ru: {
+      title: "Онлайн-запись",
+      service: "Выберите услугу",
+      day: "Выберите день",
+      time: "Выберите время",
+      contacts: "Ваши контакты",
+      name: "Имя",
+      name_ph: "Как к вам обращаться",
+      phone: "Телефон",
+      phone_saved: "Номер уже есть в боте, можно не вводить",
+      wish: "Пожелания мастеру",
+      wish_ph: "Необязательно",
+      button: "Записаться на {time}",
+      choose: "Выберите время",
+      until: "до {time}",
+      nearest: "Ближайшее свободное время",
+      today: "сегодня",
+      tomorrow: "завтра",
+      morning: "Утро", afternoon: "День", evening: "Вечер",
+      legend_free: "есть свободное время",
+      legend_full: "занято, можно в лист ожидания",
+      legend_off: "выходной",
+      full: "На {date} всё занято. Хотите, напишем, когда освободится время?",
+      waitlist: "🔔 Сообщить, если освободится",
+      busy: "На ближайшие дни всё занято. Выберите другую услугу или напишите мастеру в чат.",
+      stale: "Расписание могло измениться. Чтобы обновить его, закройте окно и снова нажмите «Записаться».",
+      bad_phone: "Проверьте номер: в нём должно быть не меньше 9 цифр.",
+      demo: "Это пример. Настоящее расписание откроется, если нажать «Записаться» в боте.",
+      extra: "Дополнение",
+      extra_none: "Без дополнения",
+      extra_later: "Решу на месте",
+      no_service: "Услуга не выбрана",
+      no_date: "День и время",
+      from: "от {price}",
+      prepay: "💳 Предоплата {amount}: реквизиты бот пришлёт сразу после записи.",
+      len_hint: "Цифра показывает длину ногтя: чем больше число, тем длиннее ногти. Не уверены? Выберите примерно, на месте подскажут.",
+      a_busy: "занято", a_free: "свободно", prev: "Предыдущий месяц", next: "Следующий месяц",
+      sent: "Данные для бота",
+    },
+    uk: {
+      title: "Онлайн-запис",
+      service: "Оберіть послугу",
+      day: "Оберіть день",
+      time: "Оберіть час",
+      contacts: "Ваші контакти",
+      name: "Ім’я",
+      name_ph: "Як до вас звертатися",
+      phone: "Телефон",
+      phone_saved: "Номер уже є в боті, можна не вводити",
+      wish: "Побажання",
+      wish_ph: "Необов’язково",
+      button: "Записатися на {time}",
+      choose: "Оберіть час",
+      until: "до {time}",
+      nearest: "Найближчий вільний час",
+      today: "сьогодні",
+      tomorrow: "завтра",
+      morning: "Ранок", afternoon: "День", evening: "Вечір",
+      legend_free: "є вільний час",
+      legend_full: "зайнято, можна в список очікування",
+      legend_off: "вихідний",
+      full: "На {date} усе зайнято. Написати вам, коли звільниться час?",
+      waitlist: "🔔 Повідомити, коли звільниться",
+      busy: "На найближчі дні все зайнято. Оберіть іншу послугу або напишіть майстру в чат.",
+      stale: "Розклад міг змінитися. Щоб оновити його, закрийте вікно і знову натисніть «Записатися».",
+      bad_phone: "Перевірте номер: у ньому має бути щонайменше 9 цифр.",
+      demo: "Це приклад. Справжній розклад відкриється, якщо натиснути «Записатися» в боті.",
+      extra: "Доповнення",
+      extra_none: "Без доповнення",
+      extra_later: "Оберу на місці",
+      no_service: "Послугу не обрано",
+      no_date: "День і час",
+      from: "від {price}",
+      prepay: "💳 Передоплата {amount}: реквізити бот надішле одразу після запису.",
+      len_hint: "Цифра показує довжину нігтя: що більше число, то довші нігті. Не впевнені? Оберіть приблизно, на місці підкажуть.",
+      a_busy: "зайнято", a_free: "вільно", prev: "Попередній місяць", next: "Наступний місяць",
+      sent: "Дані для бота",
+    },
+  };
+  const monthsGen = (data.mo && data.mo[0]) || "";
+  const lang = DICT[data.lg] ? data.lg : DICT[params.get("lang")] ? params.get("lang") : monthsGen.startsWith("січ") ? "uk" : "ru";
+  const TX = Object.assign({}, DICT[lang], data.tx || {});
+  root.lang = lang;
+  document.title = TX.title;
+
+  // ---------- Dates, money, duration ----------
   function weekday(d) { return data.wd[(d.getDay() + 6) % 7]; }
   function fmtDate(d) { return weekday(d) + ", " + d.getDate() + " " + data.mo[d.getMonth()]; }
+  function monthTitle(year, month) {
+    if (data.mon && data.mon[month]) return data.mon[month] + " " + year;
+    try {
+      const name = new Intl.DateTimeFormat(lang, { month: "long" }).format(new Date(year, month, 1));
+      return name + " " + year;
+    } catch (e) { return data.mo[month] + " " + year; }
+  }
   function hhmm(m) { return String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0"); }
   function money(p) { return p + (data.cur ? " " + data.cur : ""); }
+  function priceText(p, from) { return from ? TX.from.replace("{price}", money(p)) : money(p); }
+  // 150 → «2 год 30 хв»: время всегда в часах и минутах
+  function fmtDur(min) {
+    const mn = data.mn || (lang === "uk" ? "хв" : "мин");
+    const hr = data.hr || (lang === "uk" ? "год" : "ч");
+    if (min < 60) return min + " " + mn;
+    const h = Math.floor(min / 60), m = min % 60;
+    return h + " " + hr + (m ? " " + m + " " + mn : "");
+  }
+  const pretty = (s) => String(s || "").replace(/(\d)\s*-\s*(\d)/g, "$1–$2");
+  const discount = data.dc ? data.dc[0] : 0;
+  function finalPrice(p) { return discount ? Math.round(p * (100 - discount) / 100) : p; }
 
   const today = codeToDate(data.nd);
+  const lastDay = addDays(today, data.n - 1);
   const dayIndex = {};
-  data.d.forEach((row) => { dayIndex[row[0]] = row; });
+  (data.d || []).forEach((row) => { dayIndex[row[0]] = row; });
+  const fullDays = new Set(data.fw || []);
 
-  // "now" in the business's local time, in minutes from the start of data.nd
   function nowMinutes() {
     const elapsed = Math.max(0, Math.floor((Date.now() / 1000 - data.g) / 60));
     return data.nm + elapsed + (data.ld || 0);
   }
+  // v3: services of the same length share one schedule line (data.sd); v2: one line per service
+  function maskOf(serviceIdx) { return data.sd ? data.sd[serviceIdx] : serviceIdx; }
   function freeSlots(serviceIdx, code) {
     const row = dayIndex[code];
     if (!row) return [];
-    const start = row[1], count = row[2], hex = row[3][serviceIdx] || "";
+    const start = row[1], count = row[2], hex = row[3][maskOf(serviceIdx)] || "";
     const offset = Math.round((codeToDate(code) - today) / 86400000) * 1440;
     const limit = nowMinutes();
     const out = [];
@@ -379,102 +1076,530 @@
     }
     return out;
   }
+  function dayStatus(serviceIdx, code, d) {
+    if (d < today || d > lastDay) return "out";
+    const working = !!dayIndex[code] || fullDays.has(code);
+    if (!working) return "off";
+    if (serviceIdx === null) return "free";
+    return freeSlots(serviceIdx, code).length ? "free" : "full";
+  }
+  function relDay(d) {
+    const diff = Math.round((d - today) / 86400000);
+    return diff === 0 ? TX.today : diff === 1 ? TX.tomorrow : "";
+  }
 
-  // ---------- Theme ----------
-  function hexToRgb(h) {
-    const m = /^#?([0-9a-f]{6})$/i.exec(h || "");
+  // ---------- Services, categories, extras ----------
+  const cats = data.ct || [];
+  function catOf(i) { const c = data.s[i][5]; return typeof c === "number" && c >= 0 && c < cats.length ? c : -1; }
+  function serviceTitle(i, withEmoji) {
+    const svc = data.s[i];
+    const c = catOf(i);
+    const name = c >= 0 ? cats[c] + " · " + pretty(svc[1]) : pretty(svc[1]);
+    return (withEmoji && svc[0] ? svc[0] + " " : "") + name;
+  }
+  // «1-2 довжина» → числа 1 и 2: по ним рисуем длину ногтя на плитке
+  function lenInfo(name) {
+    const m = /^\s*(\d+)\s*(?:[-–—]\s*(\d+))?/.exec(name || "");
     if (!m) return null;
-    const n = parseInt(m[1], 16);
-    return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+    const a = +m[1], b = m[2] ? +m[2] : a;
+    return { a, b, mid: (a + b) / 2, label: m[2] ? a + "–" + b : String(a) };
   }
-  function applyAccent(hex) {
-    const rgb = hexToRgb(hex) || [168, 50, 107];
-    const root = document.documentElement.style;
-    const [r, g, b] = rgb;
-    const lum = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
-    root.setProperty("--accent", `rgb(${r},${g},${b})`);
-    root.setProperty("--accent-soft", `rgba(${r},${g},${b},.13)`);
-    root.setProperty("--accent-line", `rgba(${r},${g},${b},.38)`);
-    root.setProperty("--on-accent", lum > 0.62 ? "#1f1a1e" : "#ffffff");
-    // On a dark Telegram theme, lighten the accent for text so it stays readable
-    const bg = hexToRgb((tg && tg.themeParams && tg.themeParams.bg_color) || "") ||
-      (getComputedStyle(document.body).backgroundColor.match(/\d+/g) || [255, 255, 255]).slice(0, 3).map(Number);
-    const bgLum = (0.2126 * bg[0] + 0.7152 * bg[1] + 0.0722 * bg[2]) / 255;
-    const mix = (c) => Math.round(c + (255 - c) * 0.38);
-    root.setProperty("--accent-text", bgLum < 0.4 && lum < 0.5 ? `rgb(${mix(r)},${mix(g)},${mix(b)})` : `rgb(${r},${g},${b})`);
-    return { hex: "#" + rgb.map((v) => v.toString(16).padStart(2, "0")).join(""), dark: lum > 0.62 };
+  const isClaw = (catName) => /кіг|когт|claw|стилет|stilet/i.test(catName || "");
+  const EXTRA_NONE = -1, EXTRA_LATER = -2;
+  function extrasFor(i) {
+    return (data.x || []).map((e, x) => [e, x]).filter(([e]) => (e[3] || []).includes(i)).map(([, x]) => x);
   }
-  const accent = applyAccent(data.a);
+  function extraInfo(x) {
+    if (x === EXTRA_LATER) return { name: TX.extra_later, price: 0, from: true };
+    const e = x >= 0 && data.x && data.x[x];
+    return e ? { name: e[0], price: e[1] || 0, from: !!e[2] } : null;
+  }
+
+  // ---------- Pictures (all drawn here, no files needed) ----------
+  let seed = 11;
+  const rnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+  const svgUrl = (svg) => "url(\"data:image/svg+xml," + encodeURIComponent(svg) + "\")";
+  const STAR_PATH = "M12 0C12.8 7.4 16.6 11.2 24 12 16.6 12.8 12.8 16.6 12 24 11.2 16.6 7.4 12.8 0 12 7.4 11.2 11.2 7.4 12 0Z";
+
+  const ART = {
+    bear(peek) {
+      const B = { fur: "#C99B72", furDark: "#A97A55", ear: "#F2C4B4", muzzle: "#F4DEC6", nose: "#4A3226", eye: "#33241B", cheek: "#F49FB0" };
+      const paws = peek
+        ? `<ellipse cx="17" cy="39" rx="6" ry="4.2" fill="${B.fur}" stroke="${B.furDark}" stroke-width="1"/>` +
+          `<ellipse cx="47" cy="39" rx="6" ry="4.2" fill="${B.fur}" stroke="${B.furDark}" stroke-width="1"/>`
+        : `<ellipse cx="17" cy="58" rx="7" ry="5" fill="${B.fur}" stroke="${B.furDark}" stroke-width="1.2"/>` +
+          `<ellipse cx="47" cy="58" rx="7" ry="5" fill="${B.fur}" stroke="${B.furDark}" stroke-width="1.2"/>`;
+      return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 ${peek ? 42 : 64}">` +
+        `<circle cx="15" cy="15" r="9.5" fill="${B.fur}"/><circle cx="15" cy="15" r="5" fill="${B.ear}"/>` +
+        `<circle cx="49" cy="15" r="9.5" fill="${B.fur}"/><circle cx="49" cy="15" r="5" fill="${B.ear}"/>` +
+        `<circle cx="32" cy="33" r="22" fill="${B.fur}"/>` +
+        `<ellipse cx="20" cy="38" rx="4" ry="2.6" fill="${B.cheek}" opacity=".6"/>` +
+        `<ellipse cx="44" cy="38" rx="4" ry="2.6" fill="${B.cheek}" opacity=".6"/>` +
+        `<ellipse cx="32" cy="41" rx="9.5" ry="7" fill="${B.muzzle}"/>` +
+        `<ellipse cx="32" cy="37.6" rx="3.4" ry="2.5" fill="${B.nose}"/>` +
+        `<path d="M32 40.2v2.6M29 44c1.6 1.4 4.4 1.4 6 0" stroke="${B.nose}" stroke-width="1.4" fill="none" stroke-linecap="round"/>` +
+        `<circle cx="24.5" cy="30" r="2.7" fill="${B.eye}"/><circle cx="39.5" cy="30" r="2.7" fill="${B.eye}"/>` +
+        `<circle cx="25.4" cy="29.1" r=".9" fill="#fff"/><circle cx="40.4" cy="29.1" r=".9" fill="#fff"/>` +
+        paws + `</svg>`;
+    },
+    cat(peek) {
+      const C = { fur: "#F6C394", dark: "#E0965C", ear: "#F7AFB8", muzzle: "#FFF3E7", nose: "#EE8597", eye: "#3B2A23", cheek: "#F59FAE", wh: "#9C7765" };
+      const head =
+        `<path d="M13 24L15.5 4.5 30 14Z" fill="${C.fur}" stroke="${C.fur}" stroke-width="3" stroke-linejoin="round"/>` +
+        `<path d="M16.8 19.5L18.2 9.5 26 14.6Z" fill="${C.ear}"/>` +
+        `<path d="M51 24L48.5 4.5 34 14Z" fill="${C.fur}" stroke="${C.fur}" stroke-width="3" stroke-linejoin="round"/>` +
+        `<path d="M47.2 19.5L45.8 9.5 38 14.6Z" fill="${C.ear}"/>` +
+        `<ellipse cx="32" cy="29" rx="21" ry="18" fill="${C.fur}"/>` +
+        `<path d="M32 12.5v5.2M26.6 13.6l1.5 4.2M37.4 13.6l-1.5 4.2" stroke="${C.dark}" stroke-width="2.2" stroke-linecap="round"/>` +
+        `<ellipse cx="18.5" cy="35" rx="3.8" ry="2.3" fill="${C.cheek}" opacity=".55"/>` +
+        `<ellipse cx="45.5" cy="35" rx="3.8" ry="2.3" fill="${C.cheek}" opacity=".55"/>` +
+        `<ellipse cx="32" cy="36.6" rx="7.6" ry="5.2" fill="${C.muzzle}"/>` +
+        `<circle cx="24" cy="29" r="3.5" fill="${C.eye}"/><circle cx="40" cy="29" r="3.5" fill="${C.eye}"/>` +
+        `<circle cx="25.2" cy="27.8" r="1.2" fill="#fff"/><circle cx="41.2" cy="27.8" r="1.2" fill="#fff"/>` +
+        `<path d="M29.7 33.6h4.6L32 36.2Z" fill="${C.nose}" stroke="${C.nose}" stroke-width="1" stroke-linejoin="round"/>` +
+        `<path d="M32 36.3q-1.5 2.5-3.7 1.4M32 36.3q1.5 2.5 3.7 1.4" stroke="#6E4B3F" stroke-width="1.2" fill="none" stroke-linecap="round"/>` +
+        `<path d="M15.5 32.5l-9-2M15.5 35.5l-9 1M48.5 32.5l9-2M48.5 35.5l9 1" stroke="${C.wh}" stroke-width="1" stroke-linecap="round" opacity=".75"/>`;
+      const paw = (x, y, rx, ry) =>
+        `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${C.fur}" stroke="${C.dark}" stroke-width="1"/>` +
+        `<path d="M${x - 2} ${y - 1.6}v2.8M${x + 2} ${y - 1.6}v2.8" stroke="${C.dark}" stroke-width=".8" opacity=".7" stroke-linecap="round"/>`;
+      if (peek) {
+        return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 44">` + head + paw(18, 40, 6.6, 4.3) + paw(46, 40, 6.6, 4.3) + `</svg>`;
+      }
+      return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">` +
+        `<g class="tail"><path d="M47 58C60 58 62 45 55.5 39.5" stroke="${C.fur}" stroke-width="5" fill="none" stroke-linecap="round"/>` +
+        `<path d="M57.2 42.6C56.6 41.2 56 40.3 55.3 39.6" stroke="${C.dark}" stroke-width="5" fill="none" stroke-linecap="round"/></g>` +
+        `<g transform="translate(0 6)">` + head + `</g>` + paw(22, 57, 7, 5) + paw(42, 57, 7, 5) + `</svg>`;
+    },
+    pearl() {
+      return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"><defs><radialGradient id="gPearl" cx=".36" cy=".32" r=".8">` +
+        `<stop offset="0" stop-color="#ffffff"/><stop offset=".45" stop-color="#F8EFF4"/><stop offset=".82" stop-color="#E2D2E6"/><stop offset="1" stop-color="#C6B8D8"/>` +
+        `</radialGradient></defs><circle cx="10" cy="10" r="9" fill="url(#gPearl)"/><circle cx="7" cy="6.8" r="2.2" fill="#fff" opacity=".95"/></svg>`;
+    },
+    shell() {
+      return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs>` +
+        `<linearGradient id="gShA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF3F6"/><stop offset="1" stop-color="#EBC5D5"/></linearGradient>` +
+        `<linearGradient id="gShB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F7D5E1"/><stop offset="1" stop-color="#D8A7BD"/></linearGradient>` +
+        `<radialGradient id="gShP" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="#ffffff"/><stop offset=".5" stop-color="#F5EDF4"/><stop offset="1" stop-color="#CDC2DF"/></radialGradient></defs>` +
+        `<g class="lid"><path d="M10 37C9 20 20 7.5 32 7.5S55 20 54 37Z" fill="url(#gShA)" stroke="#D6A8BD" stroke-width="1.2"/>` +
+        `<path d="M32 36V9M32 36L21.5 11.5M32 36L42.5 11.5M32 36L13.5 19M32 36L50.5 19M32 36L10.5 28M32 36L53.5 28" stroke="#DDB2C5" stroke-width="1.1" stroke-linecap="round"/></g>` +
+        `<circle cx="32" cy="41" r="9" fill="url(#gShP)"/><circle cx="28.8" cy="37.6" r="2.5" fill="#fff" opacity=".95"/>` +
+        `<path d="M7.5 40C11.5 54 22 60 32 60S52.5 54 56.5 40C46 45 18 45 7.5 40Z" fill="url(#gShB)" stroke="#CC9AB1" stroke-width="1.2"/>` +
+        `<path d="M32 59V46M24 58L22 45M40 58L42 45M16.5 54.5L13.5 43M47.5 54.5L50.5 43" stroke="#C691AA" stroke-width="1" opacity=".7" stroke-linecap="round"/></svg>`;
+    },
+    flowerInner(c1, c2, mid) {
+      let petals = "";
+      for (let k = 0; k < 5; k++) {
+        petals += `<ellipse cx="12" cy="6.4" rx="4.2" ry="5.5" transform="rotate(${k * 72} 12 12)" fill="${c1}" stroke="${c2}" stroke-width=".7"/>`;
+      }
+      return petals + `<circle cx="12" cy="12" r="3" fill="${mid}"/><circle cx="11" cy="11" r="1" fill="#fff" opacity=".7"/>`;
+    },
+    flower(c1, c2, mid) {
+      return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">` +
+        ART.flowerInner(c1 || "#F9BACB", c2 || "#EE8DA9", mid || "#F6CF6A") + `</svg>`;
+    },
+    petal(c1, c2) {
+      return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 26">` +
+        `<path d="M10 25C3 18 1.5 8 6.5 1.5L10 4.8 13.5 1.5C18.5 8 17 18 10 25Z" fill="${c1}"/>` +
+        `<path d="M10 22.5C6.5 17 6 10.5 7.6 5.5" stroke="${c2}" stroke-width="1" fill="none" opacity=".55" stroke-linecap="round"/></svg>`;
+    },
+    branch() {
+      const fl = (x, y, s, c1, c2) =>
+        `<g transform="translate(${x} ${y}) scale(${s}) translate(-12 -12)">` + ART.flowerInner(c1, c2, "#F3C95F") + `</g>`;
+      return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g class="sway">` +
+        `<path d="M63 61C49 53 37 41 27 27 22 20 16 14.5 8 12" stroke="#8C5E4C" stroke-width="2.6" fill="none" stroke-linecap="round"/>` +
+        `<path d="M41 45C43 37 47 32 53 29M29 30C25 31 20 34 17 39" stroke="#8C5E4C" stroke-width="1.8" fill="none" stroke-linecap="round"/>` +
+        `<ellipse cx="50.5" cy="34" rx="5.4" ry="2.5" transform="rotate(-35 50.5 34)" fill="#93C49E"/>` +
+        `<ellipse cx="20" cy="33.5" rx="5" ry="2.3" transform="rotate(38 20 33.5)" fill="#93C49E"/>` +
+        fl(27, 25, 1, "#FAC3D2", "#EE8DA9") + fl(9.5, 12.5, .72, "#FFE0E8", "#F2A2B9") +
+        fl(53, 27, .78, "#FFD5E0", "#EE8DA9") + fl(17, 40, .62, "#FAC3D2", "#EE8DA9") + `</g></svg>`;
+    },
+    star(fill) {
+      return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="${STAR_PATH}" fill="${fill}"/></svg>`;
+    },
+    holoStar() {
+      return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><defs><linearGradient id="gHs" x1="0" y1="0" x2="1" y2="1">` +
+        `<stop offset="0" stop-color="#FFD1EF"/><stop offset=".35" stop-color="#D8C6FF"/><stop offset=".7" stop-color="#BCEEFF"/><stop offset="1" stop-color="#FFE8C2"/>` +
+        `</linearGradient></defs><path d="${STAR_PATH}" fill="url(#gHs)"/></svg>`;
+    },
+    sparks() {
+      const s = (x, y, k, fill, delay) =>
+        `<g transform="translate(${x} ${y}) scale(${k}) translate(-12 -12)"><path class="tw" style="animation-delay:${delay}s" d="${STAR_PATH}" fill="${fill}"/></g>`;
+      return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="gSp" x1="0" y1="0" x2="1" y2="1">` +
+        `<stop offset="0" stop-color="#FFD1EF"/><stop offset=".35" stop-color="#D8C6FF"/><stop offset=".7" stop-color="#BCEEFF"/><stop offset="1" stop-color="#FFE8C2"/>` +
+        `</linearGradient></defs>` + s(36, 34, 1.45, "url(#gSp)", 0) + s(13, 17, .7, "#FFFFFF", .9) + s(55, 53, .55, "#CFEFFF", 1.6) + `</svg>`;
+    },
+    gem() {
+      return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 22"><defs><linearGradient id="gGem" x1="0" y1="0" x2="1" y2="1">` +
+        `<stop offset="0" stop-color="#FFF6DC"/><stop offset=".5" stop-color="#E7C887"/><stop offset="1" stop-color="#B8893F"/></linearGradient></defs>` +
+        `<path d="M6 1.5H18L23 8 12 21 1 8Z" fill="url(#gGem)" stroke="#8E6A2F" stroke-width=".8" stroke-linejoin="round"/>` +
+        `<path d="M1 8H23M6 1.5L9 8 12 1.5 15 8 18 1.5M9 8L12 21 15 8" stroke="#8E6A2F" stroke-width=".7" fill="none" stroke-linejoin="round" opacity=".75"/>` +
+        `<path d="M7.2 3.6L5.4 6.8" stroke="#fff" stroke-width="1.1" stroke-linecap="round" opacity=".85"/></svg>`;
+    },
+    monogram(letters) {
+      return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="gMono" x1="0" y1="0" x2="1" y2="1">` +
+        `<stop offset="0" stop-color="#F8E5B9"/><stop offset=".45" stop-color="#D4AF6A"/><stop offset="1" stop-color="#9C733A"/></linearGradient></defs>` +
+        `<circle cx="32" cy="32" r="28" fill="#120F10" stroke="url(#gMono)" stroke-width="2"/>` +
+        `<circle cx="32" cy="32" r="23.5" fill="none" stroke="url(#gMono)" stroke-width=".7" opacity=".7"/>` +
+        `<text x="32" y="39.5" text-anchor="middle" font-family="Cormorant Garamond, Georgia, serif" font-style="italic" font-weight="600" font-size="${letters.length > 1 ? 21 : 26}" fill="url(#gMono)">${letters}</text></svg>`;
+    },
+    butterfly(c1, c2) {
+      return `<svg viewBox="0 0 40 32" xmlns="http://www.w3.org/2000/svg">` +
+        `<g class="wl"><path d="M19 15C14 3 3 1 2.5 8.5 2 14 9 17 19 16Z" fill="${c1}"/>` +
+        `<path d="M19 17C11 17 5 21 7.5 26.5 10 31 17 25 19.5 18Z" fill="${c2}"/>` +
+        `<circle cx="9" cy="9" r="2.2" fill="#fff" opacity=".7"/><circle cx="11" cy="23.5" r="1.5" fill="#fff" opacity=".6"/></g>` +
+        `<g class="wr"><path d="M21 15C26 3 37 1 37.5 8.5 38 14 31 17 21 16Z" fill="${c1}"/>` +
+        `<path d="M21 17C29 17 35 21 32.5 26.5 30 31 23 25 20.5 18Z" fill="${c2}"/>` +
+        `<circle cx="31" cy="9" r="2.2" fill="#fff" opacity=".7"/><circle cx="29" cy="23.5" r="1.5" fill="#fff" opacity=".6"/></g>` +
+        `<ellipse cx="20" cy="17" rx="1.5" ry="7.5" fill="#5b3a4a"/>` +
+        `<path d="M19.4 10C18 6 16.5 5 15 5M20.6 10C22 6 23.5 5 25 5" stroke="#5b3a4a" stroke-width=".9" fill="none" stroke-linecap="round"/>` +
+        `</svg>`;
+    },
+    paw(color) {
+      return `<svg viewBox="0 0 24 24" style="color:${color}"><use href="#i-paw"/></svg>`;
+    },
+  };
+
+  // Нарисованный ноготь на плитке: чем длиннее, тем выше. Для «Кігті» острая форма.
+  function nailSvg(rel, claw) {
+    const tip = Math.round(42 - Math.max(0, Math.min(1, rel)) * 38);
+    const d = claw
+      ? `M11 70Q20 76 29 70L29 ${tip + 24}Q27.5 ${tip + 8} 20 ${tip}Q12.5 ${tip + 8} 11 ${tip + 24}Z`
+      : `M11 70Q20 76 29 70L29 ${tip + 10}C29 ${tip + 3} 24.5 ${tip} 20 ${tip}C15.5 ${tip} 11 ${tip + 3} 11 ${tip + 10}Z`;
+    return `<svg class="nail" viewBox="0 0 40 84" aria-hidden="true">` +
+      `<rect class="finger" x="5" y="44" width="30" height="60" rx="15"/>` +
+      `<path d="${d}" fill="url(#${claw ? "gClaw" : "gNail"})"/>` +
+      `<path class="gloss" d="M14.4 ${Math.min(63, tip + (claw ? 21 : 11))}V64"/></svg>`;
+  }
+
+  const initials = (name) => (String(name || "").split(/\s+/).filter(Boolean).slice(0, 2)
+    .map((w) => ((w.match(/\p{L}/u) || [""])[0] || "").toUpperCase()).join("")) || "✦";
+
+  const PEEK = { bear: () => ART.bear(true), cat: () => ART.cat(true), pearl: ART.pearl, flower: () => ART.flower(), star: ART.holoStar, gem: ART.gem };
+  const MASCOT = {
+    bear: () => ART.bear(false), cat: () => ART.cat(false), shell: ART.shell, branch: ART.branch, sparks: ART.sparks,
+    monogram: () => ART.monogram(initials(data.b)),
+  };
+  if (T.peek) root.style.setProperty("--peek-img", svgUrl(PEEK[T.peek]()));
+  if (T.mascot) $("mascot").innerHTML = MASCOT[T.mascot]();
+  if (T.icon) document.querySelectorAll(".step-n use").forEach((u) => u.setAttribute("href", "#i-" + T.icon));
+
+  // Летающие украшения: бабочки, следы лапок, пузырьки, блёстки, лепестки, золотая пыль
+  const SKY = {
+    butterflies(back, front) {
+      const [r, g, b] = accent.rgb;
+      const tint = (k) => rgbCss(mixTo([r, g, b], WHITE, k));
+      const palettes = [[tint(.35), tint(.6)], ["#b9a3ff", "#e3d8ff"], ["#ffb38a", "#ffe0cc"], [tint(.15), "#ffd6e7"]];
+      const flights = [
+        { path: "pathA", dur: 19, delay: -3, size: 30, flap: .3, front: false },
+        { path: "pathB", dur: 23, delay: -11, size: 26, flap: .26, front: false },
+        { path: "pathC", dur: 27, delay: -6, size: 34, flap: .34, front: false },
+        { path: "pathD", dur: 31, delay: -18, size: 22, flap: .24, front: true },
+      ];
+      flights.forEach((f, i) => {
+        const el = document.createElement("div");
+        el.className = "bf";
+        el.style.cssText = `--path:${f.path};--dur:${f.dur}s;--delay:${f.delay}s;--size:${f.size}px;--flap:${f.flap}s`;
+        el.innerHTML = ART.butterfly(palettes[i][0], palettes[i][1]);
+        (f.front ? front : back).appendChild(el);
+      });
+    },
+    paws(back) {
+      const trails = [
+        { x: 6, y: 90, dx: 11, dy: -9, rot: 50, n: 7, delay: 0 },
+        { x: 88, y: 56, dx: -10, dy: -8.5, rot: -52, n: 6, delay: 5.5 },
+      ];
+      trails.forEach((t) => {
+        for (let i = 0; i < t.n; i++) {
+          const el = document.createElement("div");
+          const side = i % 2 ? 1 : -1;
+          el.className = "paw";
+          el.style.cssText = `left:${t.x + t.dx * i + side * 2}vw;top:${t.y + t.dy * i + side * 1.5}vh;--rot:${t.rot}deg;animation-delay:${t.delay + i * .55}s`;
+          el.innerHTML = `<svg viewBox="0 0 24 24"><use href="#i-paw"/></svg>`;
+          back.appendChild(el);
+        }
+      });
+    },
+    bubbles(back, front) {
+      for (let i = 0; i < 11; i++) {
+        const el = document.createElement("div");
+        el.className = "bubble";
+        el.style.cssText = `--x:${Math.round(rnd() * 96)}vw;--s:${8 + Math.round(rnd() * 20)}px;--d:${14 + Math.round(rnd() * 14)}s;--delay:${-Math.round(rnd() * 26)}s`;
+        el.innerHTML = "<i></i>";
+        (i % 4 === 3 ? front : back).appendChild(el);
+      }
+    },
+    sparks(back, front) {
+      const colors = ["#FFFFFF", "#E6DBFF", "#C9F1FF", "#FFD9F2", "#FFF3D6"];
+      for (let i = 0; i < 16; i++) {
+        const el = document.createElement("div");
+        el.className = "spark";
+        el.style.cssText = `--x:${Math.round(rnd() * 94)}vw;--y:${Math.round(rnd() * 94)}vh;--s:${6 + Math.round(rnd() * 12)}px;` +
+          `--d:${(2.6 + rnd() * 3.4).toFixed(1)}s;--delay:${-(rnd() * 6).toFixed(1)}s;--o:${(.45 + rnd() * .5).toFixed(2)}`;
+        el.innerHTML = ART.star(colors[i % colors.length]);
+        (i % 5 === 4 ? front : back).appendChild(el);
+      }
+    },
+    petals(back, front) {
+      const pal = [["#FFD3DF", "#F29BB4"], ["#FFE4EA", "#F5AFC2"], ["#FBC4D4", "#EC8DA9"], ["#FFF4F6", "#F6C3D1"]];
+      for (let i = 0; i < 11; i++) {
+        const el = document.createElement("div");
+        const [c1, c2] = pal[i % pal.length];
+        el.className = "petal";
+        el.style.cssText = `--x:${Math.round(rnd() * 100)}vw;--s:${11 + Math.round(rnd() * 8)}px;--d:${11 + Math.round(rnd() * 10)}s;` +
+          `--delay:${-Math.round(rnd() * 20)}s;--dx:${Math.round(rnd() * 30 - 15)}vw;--f:${(1.6 + rnd() * 1.6).toFixed(1)}s`;
+        el.innerHTML = "<i>" + ART.petal(c1, c2) + "</i>";
+        (i % 4 === 3 ? front : back).appendChild(el);
+      }
+    },
+    dust(back, front) {
+      for (let i = 0; i < 22; i++) {
+        const el = document.createElement("div");
+        el.className = "dust";
+        el.style.cssText = `--x:${Math.round(rnd() * 98)}vw;--y:${Math.round(rnd() * 98)}vh;--s:${2 + Math.round(rnd() * 3)}px;` +
+          `--d:${(6 + rnd() * 8).toFixed(1)}s;--delay:${-(rnd() * 10).toFixed(1)}s;--dx:${Math.round(rnd() * 40 - 20)}px;` +
+          `--dy:${-Math.round(30 + rnd() * 60)}px;--o:${(.35 + rnd() * .5).toFixed(2)}`;
+        (i % 6 === 5 ? front : back).appendChild(el);
+      }
+    },
+  };
+  const BURST = {
+    hearts: () => ["💗", "🦋", "✨", "💕", "🦋", "💗", "✨", "💖", "🦋", "💕", "✨", "💗"],
+    paws: () => Array.from({ length: 12 }, (_, i) => i % 3 === 2 ? "💗" : ART.paw(accent.hex)),
+    pearls: () => Array.from({ length: 12 }, (_, i) => i % 3 === 2 ? "✨" : ART.pearl()),
+    stars: () => Array.from({ length: 12 }, (_, i) => ART.star(["#FFFFFF", "#E2D4FF", "#BFEFFF", "#FFD3F1"][i % 4])),
+    petals: () => Array.from({ length: 12 }, (_, i) => i % 3 === 0 ? ART.flower() : ART.petal("#FFD3DF", "#F29BB4")),
+    gold: () => Array.from({ length: 12 }, (_, i) => i % 3 === 0 ? ART.gem() : ART.star(["#F8E5B9", "#D4AF6A"][i % 2])),
+  };
 
   // ---------- State ----------
-  const state = { s: null, d: null, m: null };
-  const haptic = (kind) => { try { tg && tg.HapticFeedback && tg.HapticFeedback.selectionChanged(); } catch (e) {} };
+  const state = { s: null, x: EXTRA_NONE, d: null, m: null, wait: null, month: 0 };
+  const months = [];
+  for (let y = today.getFullYear(), mo = today.getMonth(); ; ) {
+    months.push([y, mo]);
+    if (y === lastDay.getFullYear() && mo === lastDay.getMonth()) break;
+    mo += 1; if (mo > 11) { mo = 0; y += 1; }
+  }
+  const haptic = () => { try { tg && tg.HapticFeedback && tg.HapticFeedback.selectionChanged(); } catch (e) {} };
+  const phoneSaved = !!data.hp;
 
-  // ---------- Render ----------
+  // ---------- Static texts ----------
   $("biz").textContent = data.b || "";
   $("title").textContent = TX.title;
   $("hService").textContent = TX.service;
+  $("hExtra").textContent = TX.extra;
   $("hDay").textContent = TX.day;
   $("hTime").textContent = TX.time;
   $("hContacts").textContent = TX.contacts;
   $("lName").textContent = TX.name;
+  $("name").placeholder = TX.name_ph;
   $("lPhone").textContent = TX.phone;
+  if (phoneSaved) $("phone").placeholder = TX.phone_saved;
+  $("lWish").textContent = TX.wish;
+  $("wish").placeholder = TX.wish_ph;
+  $("waitBtn").textContent = TX.waitlist;
+  $("prevMonth").setAttribute("aria-label", TX.prev);
+  $("nextMonth").setAttribute("aria-label", TX.next);
+  // Тексты кладём через textContent, а не innerHTML: так подделанная ссылка не вставит на страницу чужой код
+  [["free", TX.legend_free], ["full", TX.legend_full], ["off", TX.legend_off]].forEach(([cls, label]) => {
+    const item = document.createElement("span");
+    const mark = document.createElement("i");
+    mark.className = "lg " + cls;
+    item.appendChild(mark);
+    item.appendChild(document.createTextNode(label));
+    $("legend").appendChild(item);
+  });
   if (data.u) $("name").value = data.u;
-
+  if (data.ph) $("phone").value = data.ph;
+  if (data.rv) {
+    $("ratingValue").textContent = String(data.rv[0]).replace(".", ",");
+    $("ratingCount").textContent = data.rv[1];
+    $("rating").style.display = "flex";
+  }
+  if (data.pp) { $("ppNote").textContent = TX.prepay.replace("{amount}", money(data.pp)); $("ppNote").hidden = false; }
   const ageMin = (Date.now() / 1000 - data.g) / 60;
   if (demo) { $("banner").textContent = TX.demo; $("banner").hidden = false; }
-  else if (ageMin > 180) { $("banner").textContent = TX.stale; $("banner").hidden = false; }
+  else if (ageMin > 180 && !showcase) { $("banner").textContent = TX.stale; $("banner").hidden = false; }
 
+  // ---------- Render ----------
+  function priceNode(p) {
+    const box = document.createDocumentFragment();
+    if (discount) { const s = document.createElement("s"); s.textContent = money(p); box.appendChild(s); }
+    box.appendChild(document.createTextNode(money(finalPrice(p))));
+    return box;
+  }
+  function serviceButton(i) {
+    const svc = data.s[i];
+    const b = document.createElement("button");
+    b.className = "svc";
+    b.type = "button";
+    b.setAttribute("aria-pressed", String(state.s === i));
+    b.innerHTML = `<span class="svc-ico"></span><span class="svc-body"><span class="svc-name"></span><span class="svc-desc"></span></span><span class="svc-price"></span>`;
+    b.querySelector(".svc-ico").textContent = svc[0] || "•";
+    b.querySelector(".svc-name").textContent = pretty(svc[1]);
+    b.querySelector(".svc-desc").textContent = fmtDur(svc[3]) + (svc[4] ? ", " + svc[4] : "");
+    const price = b.querySelector(".svc-price");
+    if (discount) { const s = document.createElement("s"); s.textContent = money(svc[2]); price.appendChild(s); }
+    const p = document.createElement("b"); p.textContent = money(finalPrice(svc[2])); price.appendChild(p);
+    b.addEventListener("click", () => selectService(i));
+    return b;
+  }
+  function lenTile(i, info, rel, claw, showDur) {
+    const svc = data.s[i];
+    const b = document.createElement("button");
+    b.className = "len";
+    b.type = "button";
+    b.setAttribute("aria-pressed", String(state.s === i));
+    b.setAttribute("aria-label", serviceTitle(i) + ", " + money(finalPrice(svc[2])));
+    b.innerHTML = nailSvg(rel, claw) + `<span class="len-num"></span><span class="len-price"></span>` + (showDur ? `<span class="len-dur"></span>` : "");
+    b.querySelector(".len-num").textContent = info.label;
+    b.querySelector(".len-price").appendChild(priceNode(svc[2]));
+    if (showDur) b.querySelector(".len-dur").textContent = fmtDur(svc[3]);
+    b.addEventListener("click", () => selectService(i));
+    return b;
+  }
+  function catHeader(name, emoji, note) {
+    const h = document.createElement("div");
+    h.className = "cat-h";
+    const title = document.createElement("b");
+    title.textContent = (emoji ? emoji + " " : "") + name;
+    h.appendChild(title);
+    if (note) {
+      const sm = document.createElement("small");
+      sm.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-clock"/></svg>`;
+      sm.appendChild(document.createTextNode(note));
+      h.appendChild(sm);
+    }
+    return h;
+  }
   function renderServices() {
     const box = $("services");
     box.innerHTML = "";
-    data.s.forEach((svc, i) => {
+    const groups = cats.map((name, c) => [name, data.s.map((_, i) => i).filter((i) => catOf(i) === c)]);
+    groups.push(["", data.s.map((_, i) => i).filter((i) => catOf(i) < 0)]);
+    // самая большая длина среди всех плиток: по ней считаем, насколько длинный ноготь рисовать
+    let maxLen = 0;
+    groups.forEach(([, items]) => items.forEach((i) => { const n = lenInfo(data.s[i][1]); if (n) maxLen = Math.max(maxLen, n.b); }));
+    let anyTiles = false;
+    groups.forEach(([name, items]) => {
+      if (!items.length) return;
+      const infos = items.map((i) => lenInfo(data.s[i][1]));
+      const tiles = items.length >= 2 && infos.every(Boolean) && maxLen > 0;
+      const durs = new Set(items.map((i) => data.s[i][3]));
+      const sameDur = durs.size === 1;
+      if (name) {
+        const note = tiles && sameDur ? fmtDur(data.s[items[0]][3])
+          : items.length > 1 ? TX.from.replace("{price}", money(Math.min(...items.map((i) => finalPrice(data.s[i][2]))))) : "";
+        const h = catHeader(name, data.s[items[0]][0], note);
+        if (!(tiles && sameDur) && note) h.querySelector("svg").remove();
+        box.appendChild(h);
+      }
+      if (tiles) {
+        anyTiles = true;
+        const grid = document.createElement("div");
+        grid.className = "lens";
+        const claw = isClaw(name);
+        items.forEach((i, k) => grid.appendChild(lenTile(i, infos[k], infos[k].mid / maxLen, claw, !sameDur)));
+        box.appendChild(grid);
+      } else {
+        const list = document.createElement("div");
+        list.className = "list";
+        items.forEach((i) => list.appendChild(serviceButton(i)));
+        box.appendChild(list);
+      }
+    });
+    const hint = $("lenHint");
+    hint.hidden = !anyTiles || !TX.len_hint;
+    if (!hint.hidden) hint.textContent = TX.len_hint;
+  }
+
+  function renderExtras() {
+    const box = $("extras"), chips = $("chips");
+    const options = state.s !== null ? extrasFor(state.s) : [];
+    box.hidden = !options.length;
+    chips.innerHTML = "";
+    if (!options.length) return;
+    const all = [EXTRA_NONE].concat(options, TX.extra_later ? [EXTRA_LATER] : []);
+    all.forEach((x) => {
       const b = document.createElement("button");
-      b.className = "svc";
+      b.className = "chip";
       b.type = "button";
-      b.setAttribute("aria-pressed", String(state.s === i));
-      b.innerHTML = `<span class="svc-ico"></span><span class="svc-body"><span class="svc-name"></span><br><span class="svc-dur"></span></span><span class="svc-price"></span>`;
-      b.querySelector(".svc-ico").textContent = svc[0] || "•";
-      b.querySelector(".svc-name").textContent = svc[1];
-      b.querySelector(".svc-dur").textContent = svc[3] + " " + (data.mn || "мин");
-      b.querySelector(".svc-price").textContent = money(svc[2]);
-      b.addEventListener("click", () => selectService(i));
-      box.appendChild(b);
+      b.setAttribute("aria-pressed", String(state.x === x));
+      const info = extraInfo(x);
+      b.appendChild(document.createTextNode(x === EXTRA_NONE ? TX.extra_none : info.name));
+      if (info && info.price) {
+        const sm = document.createElement("small");
+        sm.textContent = info.from ? TX.from.replace("{price}", "+" + money(info.price)) : "+" + money(info.price);
+        b.appendChild(sm);
+      }
+      b.addEventListener("click", () => selectExtra(x));
+      chips.appendChild(b);
     });
   }
 
-  function renderDays() {
-    const box = $("days");
-    box.innerHTML = "";
-    let firstFree = null;
+  function firstFree(serviceIdx) {
     for (let i = 0; i < data.n; i++) {
-      const d = addDays(today, i);
+      const code = dateToCode(addDays(today, i));
+      const slots = freeSlots(serviceIdx, code);
+      if (slots.length) return [code, slots[0]];
+    }
+    return null;
+  }
+
+  function renderNearest() {
+    const btn = $("nearest");
+    const nf = state.s !== null ? firstFree(state.s) : null;
+    if (!nf) { btn.hidden = true; return; }
+    const d = codeToDate(nf[0]);
+    const rel = relDay(d);
+    btn.innerHTML = `<i></i><span><small></small><b></b></span>`;
+    btn.querySelector("i").textContent = T.near || "✦";
+    btn.querySelector("small").textContent = TX.nearest;
+    btn.querySelector("b").textContent = (rel ? rel[0].toUpperCase() + rel.slice(1) + ", " : fmtDate(d) + ", ") + hhmm(nf[1]);
+    btn.onclick = () => { selectDay(nf[0], true); selectTime(nf[1]); };
+    btn.hidden = state.d === nf[0] && state.m === nf[1];
+  }
+
+  function renderCalendar() {
+    const [year, month] = months[state.month];
+    $("calTitle").textContent = monthTitle(year, month);
+    $("prevMonth").disabled = state.month === 0;
+    $("nextMonth").disabled = state.month === months.length - 1;
+    const grid = $("calGrid");
+    grid.innerHTML = "";
+    data.wd.forEach((w) => { const el = document.createElement("div"); el.className = "cal-wd"; el.textContent = w; grid.appendChild(el); });
+    const first = new Date(year, month, 1);
+    const offset = (first.getDay() + 6) % 7;
+    for (let i = 0; i < offset; i++) { const el = document.createElement("div"); el.className = "cell blank"; grid.appendChild(el); }
+    const days = new Date(year, month + 1, 0).getDate();
+    for (let day = 1; day <= days; day++) {
+      const d = new Date(year, month, day);
       const code = dateToCode(d);
-      const free = state.s !== null && freeSlots(state.s, code).length > 0;
-      if (free && firstFree === null) firstFree = code;
+      const status = dayStatus(state.s, code, d);
       const b = document.createElement("button");
-      b.className = "day";
       b.type = "button";
-      b.disabled = !free;
-      b.setAttribute("aria-pressed", String(state.d === code));
-      b.setAttribute("aria-label", fmtDate(d));
-      const showMonth = i === 0 || d.getDate() === 1;
-      b.innerHTML = `<span class="day-wd"></span><span class="day-num"></span><span class="day-mo"></span>`;
-      b.querySelector(".day-wd").textContent = weekday(d);
-      b.querySelector(".day-num").textContent = d.getDate();
-      b.querySelector(".day-mo").textContent = showMonth ? data.mo[d.getMonth()].slice(0, 3) : "";
-      b.addEventListener("click", () => selectDay(code));
-      box.appendChild(b);
+      b.className = "cell " + status + (code === data.nd ? " today" : "");
+      b.disabled = status === "off" || status === "out";
+      b.setAttribute("aria-pressed", String(state.d === code || state.wait === code));
+      const count = state.s !== null && status === "free" ? freeSlots(state.s, code).length : 0;
+      b.setAttribute("aria-label", fmtDate(d) + (status === "full" ? ", " + TX.a_busy : count ? ", " + TX.a_free + ": " + count : ""));
+      const dots = status === "full" ? 1 : count >= 6 ? 3 : count >= 3 ? 2 : count >= 1 ? 1 : 0;
+      b.innerHTML = `<span class="cell-num">${day}</span><span class="dots">${"<i></i>".repeat(dots)}</span>`;
+      if (status === "free") b.addEventListener("click", () => selectDay(code));
+      if (status === "full") b.addEventListener("click", () => selectFull(code));
+      grid.appendChild(b);
     }
     const note = $("dayNote");
-    if (state.s !== null && firstFree === null) { note.textContent = TX.busy; note.hidden = false; }
+    if (state.s !== null && !firstFree(state.s)) { note.textContent = TX.busy; note.hidden = false; }
     else note.hidden = true;
+    $("wait").hidden = !state.wait;
+    if (state.wait) $("waitText").textContent = TX.full.replace("{date}", fmtDate(codeToDate(state.wait)));
   }
 
   function renderTimes() {
     const box = $("times");
     box.innerHTML = "";
     if (state.s === null || !state.d) return;
+    const dur = data.s[state.s][3];
     const groups = [[TX.morning, 0, 720], [TX.afternoon, 720, 1020], [TX.evening, 1020, 1440]];
     const slots = freeSlots(state.s, state.d);
     groups.forEach(([label, from, to]) => {
@@ -489,7 +1614,10 @@
         const b = document.createElement("button");
         b.className = "time";
         b.type = "button";
-        b.textContent = hhmm(m);
+        const tm = document.createElement("b"), till = document.createElement("small");
+        tm.textContent = hhmm(m);
+        till.textContent = TX.until.replace("{time}", hhmm(m + dur));
+        b.appendChild(tm); b.appendChild(till);
         b.setAttribute("aria-pressed", String(state.m === m));
         b.addEventListener("click", () => selectTime(m));
         grid.appendChild(b);
@@ -498,138 +1626,230 @@
     });
   }
 
+  function emptyLabel(el, text) {
+    el.innerHTML = "";
+    const span = document.createElement("span");
+    span.className = "empty";
+    span.textContent = text;
+    el.appendChild(span);
+  }
   function setTicket() {
     const svc = state.s !== null ? data.s[state.s] : null;
-    const tkS = $("tkService"), tkM = $("tkMeta"), tkD = $("tkDate"), tkT = $("tkTime");
+    const tkS = $("tkService"), tkM = $("tkMeta"), tkD = $("tkDate"), gift = $("tkGift");
     if (svc) {
-      tkS.textContent = (svc[0] ? svc[0] + " " : "") + svc[1];
-      tkM.textContent = money(svc[2]) + ", " + svc[3] + " " + (data.mn || "мин");
+      tkS.textContent = serviceTitle(state.s, themeName !== "elegant");
+      tkM.innerHTML = "";
+      const extra = extraInfo(state.x);
+      const total = svc[2] + (extra ? extra.price : 0);
+      const from = !!(extra && extra.from);
+      if (extra) tkM.appendChild(document.createTextNode("+ " + extra.name + " · "));
+      if (discount) {
+        const s = document.createElement("s"); s.textContent = money(total);
+        const f = document.createElement("span"); f.className = "final"; f.textContent = " " + priceText(finalPrice(total), from);
+        tkM.appendChild(s); tkM.appendChild(f);
+      } else tkM.appendChild(document.createTextNode(priceText(total, from)));
+      tkM.appendChild(document.createTextNode(" · " + fmtDur(svc[3])));
+    } else {
+      emptyLabel(tkS, TX.no_service);
     }
+    if (discount) { gift.textContent = "🎁 −" + discount + "%: " + data.dc[1]; gift.hidden = false; }
     if (state.d) {
       const d = codeToDate(state.d);
-      const diff = Math.round((d - today) / 86400000);
-      const rel = diff === 0 ? "сегодня" : diff === 1 ? "завтра" : "";
+      const rel = relDay(d);
       tkD.innerHTML = "";
       if (rel) { const sm = document.createElement("small"); sm.textContent = rel; tkD.appendChild(sm); }
       tkD.appendChild(document.createTextNode(fmtDate(d)));
-    } else if (svc) {
-      tkD.innerHTML = `<span class="empty">День и время</span>`;
-    }
-    tkT.textContent = state.m !== null ? hhmm(state.m) : "--:--";
+    } else emptyLabel(tkD, TX.no_date);
+    $("tkTime").textContent = state.m !== null ? hhmm(state.m) : "--:--";
+    $("tkUntil").textContent = state.m !== null && svc ? TX.until.replace("{time}", hhmm(state.m + svc[3])) : "";
   }
   function pop(el) { el.classList.remove("pop"); void el.offsetWidth; el.classList.add("pop"); }
-
+  function cheer() {
+    if (!T.mascot) return;
+    const m = $("mascot");
+    m.classList.remove("happy"); void m.offsetWidth; m.classList.add("happy");
+  }
   function setStep(id, unlocked, done) {
     const el = $(id);
     el.classList.toggle("locked", !unlocked);
     el.classList.toggle("done", !!done);
   }
-  function reveal(id) {
-    const el = $(id);
-    setTimeout(() => el.scrollIntoView({ behavior: "smooth", block: "start" }), 60);
-  }
+  function reveal(id) { setTimeout(() => $(id).scrollIntoView({ behavior: "smooth", block: "start" }), 60); }
 
   // ---------- Actions ----------
-  function selectService(i) {
-    haptic();
+  function monthOf(code) {
+    const d = codeToDate(code);
+    const idx = months.findIndex(([y, mo]) => y === d.getFullYear() && mo === d.getMonth());
+    return idx < 0 ? 0 : idx;
+  }
+  function selectService(i, silent) {
+    if (!silent) haptic();
     state.s = i;
+    state.wait = null;
+    if (state.x !== EXTRA_NONE && state.x !== EXTRA_LATER && !extrasFor(i).includes(state.x)) state.x = EXTRA_NONE;
+    if (state.x === EXTRA_LATER && !extrasFor(i).length) state.x = EXTRA_NONE;
     if (state.d && !freeSlots(i, state.d).length) state.d = null;
     if (state.m !== null && (!state.d || !freeSlots(i, state.d).includes(state.m))) state.m = null;
-    renderServices(); renderDays(); renderTimes();
-    setTicket(); pop($("tkService"));
+    const nf = firstFree(i);
+    if (!state.d && nf) state.month = monthOf(nf[0]);
+    renderServices(); renderExtras(); renderNearest(); renderCalendar(); renderTimes();
+    setTicket(); pop($("tkService")); cheer();
     setStep("stepService", true, true);
     setStep("stepDay", true, !!state.d);
     setStep("stepTime", !!state.d, state.m !== null);
-    setStep("stepContacts", state.m !== null, false);
     updateButton();
-    if (!state.d) reveal("stepDay");
+    if (silent) return;
+    if (extrasFor(i).length) reveal("extras");
+    else if (!state.d) reveal("stepDay");
   }
-  function selectDay(code) {
-    haptic();
+  function selectExtra(x, silent) {
+    if (!silent) haptic();
+    state.x = x;
+    renderExtras();
+    setTicket(); pop($("tkMeta"));
+    updateButton();
+    if (!silent && !state.d) reveal("stepDay");
+  }
+  function selectDay(code, silent) {
+    if (!silent) haptic();
     state.d = code;
+    state.wait = null;
+    state.month = monthOf(code);
     if (state.m !== null && !freeSlots(state.s, code).includes(state.m)) state.m = null;
-    renderDays(); renderTimes();
+    renderNearest(); renderCalendar(); renderTimes();
     setTicket(); pop($("tkDate"));
     setStep("stepDay", true, true);
     setStep("stepTime", true, state.m !== null);
-    setStep("stepContacts", state.m !== null, false);
     updateButton();
-    reveal("stepTime");
+    if (!silent) reveal("stepTime");
   }
-  function selectTime(m) {
+  function selectFull(code) {
     haptic();
-    state.m = m;
-    renderTimes();
-    setTicket(); pop($("tkTime"));
-    setStep("stepTime", true, true);
-    setStep("stepContacts", true, false);
+    state.wait = code;
+    state.d = null;
+    state.m = null;
+    renderNearest(); renderCalendar(); renderTimes(); setTicket();
+    setStep("stepDay", true, false);
+    setStep("stepTime", false, false);
     updateButton();
-    reveal("stepContacts");
+  }
+  function selectTime(m, silent) {
+    if (!silent) haptic();
+    state.m = m;
+    renderNearest(); renderTimes();
+    setTicket(); pop($("tkTime")); cheer();
+    setStep("stepTime", true, true);
+    updateButton();
+    if (!silent) reveal("stepContacts");
   }
 
   function digits(s) { return (s.match(/\d/g) || []).length; }
+  function phoneOk() {
+    const n = digits($("phone").value);
+    return n >= 9 || (phoneSaved && $("phone").value.trim() === "");
+  }
   function ready() {
-    return state.s !== null && state.d && state.m !== null
-      && $("name").value.trim().length > 0 && digits($("phone").value) >= 9;
+    return state.s !== null && state.d && state.m !== null && $("name").value.trim().length > 0 && phoneOk();
   }
-  function buttonText() {
-    return state.m !== null ? TX.button.replace("{time}", hhmm(state.m)) : TX.choose;
-  }
+  function buttonText() { return state.m !== null ? TX.button.replace("{time}", hhmm(state.m)) : TX.choose; }
   function updateButton() {
     const ok = ready();
     setStep("stepContacts", state.m !== null, ok);
+    const visible = state.s !== null && !state.wait;
     if (inTelegram) {
       tg.MainButton.setParams({
-        text: buttonText(),
-        color: accent.hex,
-        text_color: accent.dark ? "#1f1a1e" : "#ffffff",
-        is_visible: state.s !== null,
-        is_active: ok,
+        text: buttonText(), color: accent.hex, text_color: accent.light ? "#1f1a1e" : "#ffffff",
+        is_visible: visible, is_active: ok,
       });
     } else {
       const b = $("fallbackBtn");
-      b.hidden = state.s === null;
+      b.hidden = !visible;
       b.disabled = !ok;
       b.textContent = buttonText();
     }
   }
 
-  function submit() {
-    const phone = $("phone").value.trim();
-    if (digits(phone) < 9) { $("error").textContent = TX.bad_phone; return; }
-    if (!ready()) return;
-    const payload = JSON.stringify({ s: state.s, d: state.d, m: state.m, n: $("name").value.trim(), p: phone });
+  function celebrate(done) {
+    const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!T.burst || reduce) { done(); return; }
+    cheer();
+    const box = document.createElement("div");
+    box.className = "burst";
+    const pieces = BURST[T.burst]();
+    pieces.forEach((p, i) => {
+      const el = document.createElement("i");
+      const angle = (Math.PI * 2 * i) / pieces.length;
+      if (p.startsWith("<svg")) el.innerHTML = p; else el.textContent = p;
+      el.style.setProperty("--x", Math.round(Math.cos(angle) * 140) + "px");
+      el.style.setProperty("--y", Math.round(Math.sin(angle) * 110 - 160) + "px");
+      el.style.setProperty("--r", (i % 2 ? 25 : -25) + "deg");
+      el.style.animationDelay = (i % 4) * 40 + "ms";
+      box.appendChild(el);
+    });
+    document.body.appendChild(box);
+    setTimeout(() => { done(); setTimeout(() => box.remove(), 400); }, 750);
+  }
+  let sending = false;
+  function send(payload) {
+    if (sending) return;  // защита от двойного нажатия
+    const json = JSON.stringify(payload);
     if (inTelegram) {
+      sending = true;
       try { tg.HapticFeedback.notificationOccurred("success"); } catch (e) {}
-      tg.sendData(payload);
+      celebrate(() => tg.sendData(json));
     } else {
-      $("banner").textContent = demo ? TX.demo : "Данные для бота: " + payload;
-      $("banner").hidden = false;
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      celebrate(() => {
+        $("banner").textContent = demo || showcase ? TX.demo : TX.sent + ": " + json;
+        $("banner").hidden = false;
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
     }
   }
+  function submit() {
+    if (!phoneOk()) { $("error").textContent = TX.bad_phone; return; }
+    if (!ready()) return;
+    send({ s: state.s, x: state.x, d: state.d, m: state.m, n: $("name").value.trim(),
+           p: $("phone").value.trim(), c: $("wish").value.trim() });
+  }
 
+  $("prevMonth").addEventListener("click", () => { if (state.month > 0) { state.month--; haptic(); renderCalendar(); } });
+  $("nextMonth").addEventListener("click", () => { if (state.month < months.length - 1) { state.month++; haptic(); renderCalendar(); } });
   $("name").addEventListener("input", updateButton);
   $("phone").addEventListener("input", () => { $("error").textContent = ""; updateButton(); });
-  $("phone").addEventListener("blur", () => {
-    const v = $("phone").value.trim();
-    $("error").textContent = v && digits(v) < 9 ? TX.bad_phone : "";
-  });
+  $("phone").addEventListener("blur", () => { $("error").textContent = phoneOk() || !$("phone").value.trim() ? "" : TX.bad_phone; });
+  $("waitBtn").addEventListener("click", () => send({ w: 1, s: state.s, x: state.x, d: state.wait }));
   $("fallbackBtn").addEventListener("click", submit);
 
   if (inTelegram) {
     tg.ready();
     tg.expand();
-    try { tg.setHeaderColor("bg_color"); tg.setBackgroundColor("bg_color"); } catch (e) {}
     tg.MainButton.onClick(submit);
+    try { tg.onEvent("themeChanged", () => { applyColors(); updateButton(); }); } catch (e) {}
   }
 
+  if (T.sky && SKY[T.sky]) SKY[T.sky]($("sky"), $("skyFront"));
   renderServices();
-  renderDays();
+  renderCalendar();
+  setTicket();
   updateButton();
-
-  // A single service: choose it right away
   if (data.s.length === 1) selectService(0);
+
+  // Для страницы с вариантами: сразу выбираем длину, дизайн, день и время, чтобы было видно, как всё выглядит
+  if (showcase && data.s.length) {
+    const pick = Math.min(3, data.s.length - 1);
+    selectService(pick, true);
+    const ex = extrasFor(pick);
+    if (ex.length > 1) selectExtra(ex[1], true);
+    const nf = firstFree(pick);
+    if (nf) {
+      selectDay(nf[0], true);
+      const slots = freeSlots(pick, nf[0]);
+      selectTime(slots[Math.min(1, slots.length - 1)], true);
+    }
+    if (!$("phone").value) $("phone").value = "+380 67 123 45 67";
+    updateButton();
+    window.scrollTo(0, 0);
+  }
 })();
 </script>
 </body>

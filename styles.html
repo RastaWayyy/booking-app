@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Варианты календаря · Arina Nails</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap">
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; font-family: "Onest", system-ui, sans-serif; color: #f2eef0;
+    background: radial-gradient(70% 40% at 80% 0%, rgba(163, 93, 106, .25), transparent 70%), #121014;
+  }
+  header { max-width: 1240px; margin: 0 auto; padding: 36px 24px 8px; }
+  h1 { margin: 0 0 8px; font-size: 30px; font-weight: 700; }
+  header p { margin: 0 0 6px; color: #b4abb0; font-size: 16px; max-width: 760px; line-height: 1.5; }
+  .switch { display: inline-flex; gap: 4px; margin-top: 16px; padding: 4px; border-radius: 999px; background: #221e24; }
+  .switch button {
+    border: 0; border-radius: 999px; padding: 9px 16px; font: inherit; font-size: 14px; color: #b4abb0;
+    background: transparent; cursor: pointer;
+  }
+  .switch button[aria-pressed="true"] { background: #f2eef0; color: #121014; font-weight: 600; }
+  main {
+    max-width: 1280px; margin: 0 auto; padding: 24px 24px 48px;
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(376px, 1fr)); gap: 40px 24px;
+  }
+  .card { display: flex; flex-direction: column; align-items: center; }
+  .card-h { width: 360px; margin-bottom: 14px; }
+  .card-h b { display: flex; align-items: center; gap: 10px; font-size: 20px; }
+  .card-h b span {
+    display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%;
+    background: #f2eef0; color: #121014; font-size: 16px;
+  }
+  .card-h p { margin: 8px 0 0; color: #b4abb0; font-size: 14px; line-height: 1.45; min-height: 62px; }
+  .phone {
+    width: 376px; height: 760px; padding: 8px; border-radius: 44px; background: #000;
+    box-shadow: 0 0 0 1.5px #3a353b, 0 30px 60px -25px rgba(0, 0, 0, .9);
+  }
+  .phone iframe { display: block; width: 360px; height: 744px; border: 0; border-radius: 36px; background: #17212b; }
+  footer { max-width: 1240px; margin: 0 auto; padding: 0 24px 56px; color: #b4abb0; font-size: 16px; }
+  footer b { color: #f2eef0; }
+</style>
+</head>
+<body>
+  <header>
+    <h1>Выбери оформление календаря</h1>
+    <p>Это настоящий календарь Арины: можно нажимать на длины, дни и время и листать вниз. Для примера уже выбраны длина 7–8, лёгкий дизайн и ближайшее время.</p>
+    <p>Анимации видно сразу: мишки, котик, пузырьки, блёстки, лепестки, золотая пыль. Если нажать кнопку «Записатися» внизу, будет праздничный салют.</p>
+    <div class="switch" role="group" aria-label="Тема Telegram">
+      <button type="button" data-scheme="dark" aria-pressed="true">Тёмный Telegram</button>
+      <button type="button" data-scheme="light" aria-pressed="false">Светлый Telegram</button>
+    </div>
+  </header>
+
+  <main id="cards"></main>
+
+  <footer>Напиши мне <b>номер варианта</b>. Можно смешать: например, «4, но с мишкой» или «3, только другой цвет».</footer>
+
+<script>
+(function () {
+  "use strict";
+  const VARIANTS = [
+    ["cute", "Мишки и бабочки", "Как было: мишка выглядывает над выбранной длиной, днём и временем, по экрану летают бабочки, после записи разлетаются сердечки."],
+    ["kitty", "Котик", "Рыжий котёнок вместо мишки, виляет хвостом и тоже выглядывает над выбранным. По фону проходят следы лапок."],
+    ["pearl", "Жемчужина", "Морская тема, Одесса: ракушка с жемчужиной, всплывают пузырьки, выбранное переливается перламутром."],
+    ["chrome", "Хром и блёстки", "Как хромовая втирка на ногтях: голограмма, переливающийся заголовок, мерцают блёстки. Всегда тёмный."],
+    ["bloom", "Сакура", "Нежно и весенне: падают лепестки, на ветке цветы, заголовки как написаны от руки."],
+    ["luxe", "Чёрное золото", "Дорого и строго: чёрный с золотом, вензель AN, медленная золотая пыль. Всегда тёмный."],
+  ];
+
+  // Услуги и цены Арины (как в config.toml)
+  const LEN = [["1-2", 900], ["3-4", 1100], ["5-6", 1300], ["7-8", 1500], ["9-10", 1700], ["11-12", 1800], ["13-14", 2000], ["15-16", 2200]];
+  const CLAW = [["0-3", 1600], ["4-6", 2000], ["7-10", 2400]];
+  const services = LEN.map(([n, p]) => ["💅", n + " довжина", p, 150, "", 0])
+    .concat(CLAW.map(([n, p]) => ["🖤", n + " довжина", p, 150, "", 1]));
+  const all = services.map((_, i) => i);
+  const extras = [
+    ["Френч", 200, 0, [0, 1, 2]],
+    ["Френч", 400, 0, [3, 4, 5, 6, 7]],
+    ["Легкий дизайн", 150, 0, all],
+    ["Середній дизайн", 300, 0, all],
+    ["Складний дизайн", 500, 1, all],
+  ];
+
+  // Расписание на 4 недели вперёд: Пн–Сб 9:00–19:00, часть времени уже занята
+  let seed = 5;
+  const rnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+  const code = (d) => "" + d.getFullYear() + String(d.getMonth() + 1).padStart(2, "0") + String(d.getDate()).padStart(2, "0");
+  const now = new Date();
+  const rows = [], full = [];
+  for (let i = 0; i < 28; i++) {
+    const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i);
+    if (d.getDay() === 0) continue;
+    if (i % 6 === 4) { full.push(code(d)); continue; }
+    let bits = "";
+    for (let k = 0; k < 20; k++) bits += (540 + k * 30 + 150 <= 1140 && rnd() > 0.35) ? "1" : "0";
+    let hex = "";
+    for (let k = 0; k < bits.length; k += 4) hex += parseInt(bits.slice(k, k + 4), 2).toString(16);
+    rows.push([code(d), 540, 20, [hex.replace(/0+$/, "")]]);
+  }
+  const base = {
+    v: 3, g: Math.floor(Date.now() / 1000), b: "Arina Nails", lg: "uk", cur: "₴", mn: "хв", hr: "год",
+    st: 30, ld: 180, nd: code(now), nm: now.getHours() * 60 + now.getMinutes(), n: 28, a: "#A35D6A",
+    wd: ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Нд"],
+    mo: ["січня", "лютого", "березня", "квітня", "травня", "червня", "липня", "серпня", "вересня", "жовтня", "листопада", "грудня"],
+    s: services, sd: services.map(() => 0), d: rows, fw: full, ct: ["Нарощування", "Кігті"], x: extras, pp: 300, u: "Саша",
+    tx: {
+      title: "Онлайн-запис", button: "Записатися на {time}", extra: "Додамо дизайн?",
+      extra_none: "Без дизайну", extra_later: "Оберу на місці",
+      len_hint: "Цифра показує довжину нігтя: що більше число, то довші нігті. Не знаєте, яку обрати? Оберіть приблизно, а на місці я підкажу 🤍",
+    },
+  };
+  function pack(obj) {
+    const bytes = new TextEncoder().encode(JSON.stringify(obj));
+    let bin = "";
+    bytes.forEach((b) => { bin += String.fromCharCode(b); });
+    return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  }
+
+  const box = document.getElementById("cards");
+  const frames = [];
+  VARIANTS.forEach(([theme, name, text], i) => {
+    const card = document.createElement("section");
+    card.className = "card";
+    card.innerHTML = `<div class="card-h"><b><span></span><em></em></b><p></p></div><div class="phone"><iframe title=""></iframe></div>`;
+    card.querySelector("span").textContent = i + 1;
+    card.querySelector("em").textContent = name;
+    card.querySelector("em").style.fontStyle = "normal";
+    card.querySelector("p").textContent = text;
+    const frame = card.querySelector("iframe");
+    frame.title = name;
+    frames.push([frame, theme]);
+    box.appendChild(card);
+  });
+  function show(scheme) {
+    frames.forEach(([frame, theme]) => {
+      frame.src = "index.html?p=" + pack(Object.assign({}, base, { th: theme })) + "&showcase=1&scheme=" + scheme;
+    });
+    document.querySelectorAll(".switch button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.scheme === scheme)));
+  }
+  document.querySelectorAll(".switch button").forEach((b) => b.addEventListener("click", () => show(b.dataset.scheme)));
+  show("dark");
+})();
+</script>
+</body>
+</html>
